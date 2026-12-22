@@ -1,6 +1,6 @@
 **English**　｜　[日本語](models.ja.md) · [Setup and video](../README.md) · [Choose a model](#choosing-a-model) · [Fine-tuning example](#fine-tuning-on-indicator-lights)
 
-# Pretrained models and fine-tuning
+# Choosing, training and improving pretrained models
 
 The model shelf in preview v0.1.0 starts with **78 vision models and components**. Pick a task to find the model IDs and weights you can use in a plan.
 
@@ -14,12 +14,14 @@ The model shelf in preview v0.1.0 starts with **78 vision models and components*
 
 Some models serve several tasks. For example, 18 of the 58 entries under Detection can predict boxes. The other 40 extract features from the image. Pair one of these backbones with a detection head to predict boxes.
 
-**What can I change?** Keep the layers that extract features and replace the last classification layer to match your labels. The agent can revise the training code between trials to unfreeze more layers, resize the inputs or change the learning rate. If the original outputs already match your task, you can also evaluate the model without training it.
+**What can I change?** Modify the architecture by replacing the classifier to match your labels or by adding a layer. You can also keep the architecture fixed and vary which weights are updated, the input size or the learning rate. If the original outputs match your task, you can evaluate the model without training it.
+
+For example, to test whether you can speed up inference while preserving accuracy, compare accuracy and inference time per image on the same PC before and after the change. The [indicator light experiment](#fine-tuning-on-indicator-lights) below measures how the choice of layers to train affects accuracy.
 
 ## Choosing a model
 
 1. [Start the app](../README.md#run-locally). Go to **Library → Models → [Model shelf](http://127.0.0.1:3116/#/shelf)**. Browse by task or search by name. Open a model and expand **Sources, license and shelf management** to check where its weights come from.
-2. Create an experiment with your dataset. In **Plan → Models, responsibilities and run settings → Models used**, click **Choose** (or **Correct** if a choice is already there). Pick one model to improve its training, or two to six to compare first and continue with the best one.
+2. Create an experiment with your dataset. In **Plan → Models, responsibilities and run settings → Models used**, click **Choose** (or **Correct** if a choice is already there). Pick one model to experiment with its architecture or training, or two to six to compare first and continue with the best one.
 3. Tell the **Steward** which parts to keep and which to change. Review each proposal yourself or let the agent run trials within the changes and budget you allow. Choose the agent’s language model in **Settings**.
 
 [![The model shelf shows five tasks and separates detectors from backbones](media/shelf.en.png)](media/shelf.en.png)

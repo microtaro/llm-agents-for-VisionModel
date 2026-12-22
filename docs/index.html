@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Classify indicator lights · LLM Agents for VisionModel</title>
-<meta name="description" content="Train a classifier on indicator lights, compare two ways to fine-tune MobileNetV3 Small and browse 78 vision models and components.">
+<title>Improve existing vision models · LLM Agents for VisionModel</title>
+<meta name="description" content="Run experiments on your images with AI agents. Train and evaluate pretrained vision models, change their architecture or training method and compare accuracy and speed.">
 <link rel="icon" href="media/visionmodel.png">
 <script>if (location.hash === "#ja") document.documentElement.lang = "ja"</script>
 <style>
@@ -26,8 +26,15 @@ nav a[aria-current]{border-bottom:2px solid var(--accent);color:white}
 nav a:hover{color:var(--accent)}
 h1{font-size:clamp(27px,3.2vw,47px);line-height:1.17;letter-spacing:-.035em;margin:26px 0 10px;text-wrap:balance}
 p{margin:0}
-.lead{font-size:clamp(16px,1.25vw,19px);color:var(--sub);text-wrap:pretty}
-.models{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:6px 26px;margin-top:16px;font-size:clamp(15px,1.2vw,17px)}
+.goal{margin:20px 0 12px;border-left:3px solid var(--accent);padding:2px 0 2px 17px}
+.goal h2{margin:0 0 4px;color:var(--accent);font-size:15px;letter-spacing:0}
+.goal p{font-size:clamp(18px,1.48vw,22px);font-weight:600;line-height:1.42;text-wrap:pretty}
+.goal p+p{font-size:16px;font-weight:400;color:var(--sub);line-height:1.6;margin-top:6px}
+.walkthrough{margin:23px 0 0;padding-top:19px;border-top:1px solid var(--line)}
+.walkthrough h2{margin-bottom:5px}
+.walkthrough p{color:var(--sub);text-wrap:pretty}
+.lead{font-size:clamp(16px,1.25vw,19px);color:var(--sub);line-height:1.65;text-wrap:pretty}
+.models{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px 32px;margin-top:18px;font-size:clamp(15px,1.2vw,17px)}
 .models summary{color:var(--accent);cursor:pointer;font-weight:600}
 .models summary:hover{text-decoration:underline;text-underline-offset:.24em}
 .models details[open]{width:100%}
@@ -37,7 +44,7 @@ p{margin:0}
 .compare tr>:first-child{text-align:left}
 .compare strong{color:var(--accent)}
 .compare tr:last-child>*{border-bottom:0}
-.watch{margin-top:23px;display:grid;grid-template-columns:minmax(0,1fr) clamp(274px,24vw,356px);gap:clamp(20px,2.6vw,42px);align-items:start}
+.watch{margin-top:15px;display:grid;grid-template-columns:minmax(0,1fr) clamp(274px,24vw,356px);gap:clamp(20px,2.6vw,42px);align-items:start}
 .caption{margin:14px 0 0;font-weight:500;color:#f1f4ff;font-size:clamp(16px,1.2vw,18px);min-height:3.1em;line-height:1.55}
 video{display:block;width:100%;height:auto;aspect-ratio:10/7;background:#090b22;outline:1px solid var(--line);border-radius:10px}
 .under,footer{font-size:14px;line-height:1.6;color:var(--sub);flex-wrap:wrap}
@@ -73,7 +80,11 @@ header{gap:9px;padding:12px 0 6px}
 .brand img{width:36px;height:36px}
 nav{width:100%;font-size:14px}
 nav a:last-child{margin-left:auto}
-h1{margin-top:21px}
+h1{margin-top:21px;line-height:1.3}
+html:lang(ja) h1{font-size:min(6.6vw,27px)}
+h1 span span{display:block}
+.goal{padding-left:12px;margin-top:16px}
+.walkthrough{margin-top:17px;padding-top:16px}
 .watch{margin-top:16px;gap:20px}
 .chapters{grid-template-columns:1fr}
 .detail{gap:14px;align-items:start;margin-top:18px;padding:20px 0}
@@ -91,16 +102,23 @@ button{min-height:48px}
 <nav aria-label="Language / 言語"><a href="#en" hreflang="en">English</a><a href="#ja" hreflang="ja">日本語</a><a href="https://github.com/microtaro/llm-agents-for-VisionModel">GitHub ↗</a></nav>
 </header>
 <main>
-<h1><span lang="en">30 out of 30 correct. Ready to deploy?</span><span lang="ja">30枚すべて正解。もう現場で使える？</span></h1>
-<p class="lead"><span lang="en">Watch a tiny classifier learn the colors of indicator lights from scratch, then see what an AI agent checks before deployment.</span><span lang="ja">動画では小さな分類器に表示灯の色を一から学習させ、現場で使えるかAIに聞きました。</span></p>
+<h1><span lang="en">Improve existing vision models on your own images</span><span lang="ja">訓練と評価を重ねて、<span>既存の画像モデルを改良する</span></span></h1>
+<p class="lead"><span lang="en">Set a goal and a run budget. An AI agent starts from pretrained weights, trains on your images and examines learning curves and mistakes. Within the limits you set, it can change the model architecture or training method and test again on the same images. You decide which model to keep.</span><span lang="ja">目標と実行回数の上限を決めると、AIエージェントが手元の画像で学習済みモデルを訓練・評価します。学習曲線や誤判定を手がかりに、任せた範囲でモデルの構造や学習方法を変え、同じ画像で再評価します。どのモデルを採用するかは自分で決められます。</span></p>
+<section class="goal">
+<h2><span lang="en">Example experiment</span><span lang="ja">実験の目標例</span></h2>
+<p><span lang="en">Can we cut inference time per image without losing accuracy?</span><span lang="ja">正解率を落とさずに、画像1枚の推論時間を短くできるか？</span></p>
+<p><span lang="en">Compare MobileNetV3 Small with ResNet-18 on the same PC. Try a smaller input size. Check both accuracy and time per image after each change.</span><span lang="ja">同じPCで MobileNetV3 Small と ResNet-18 を比較します。入力画像を小さくする方法も試し、変更ごとに正解率と推論時間の両方を比べます。</span></p>
+</section>
 <div class="models">
+<a lang="en" href="https://github.com/microtaro/llm-agents-for-VisionModel/blob/main/docs/models.md">Browse all 78 models and components ↗</a>
+<a lang="ja" href="https://github.com/microtaro/llm-agents-for-VisionModel/blob/main/docs/models.ja.md">モデルと部品の一覧を見る（全78件）↗</a>
 <details>
-<summary><span lang="en">How does fine-tuning MobileNetV3 Small change the results?</span><span lang="ja">学習済みの MobileNetV3 Small を微調整すると？</span></summary>
+<summary><span lang="en">Measured accuracy · Two ways to fine-tune MobileNetV3 Small</span><span lang="ja">正解率の実測例 · MobileNetV3 Small で学習する層を変えた結果</span></summary>
 <div class="compare">
 <div>
 <h2><span lang="en">Which layers should learn?</span><span lang="ja">どの層まで学習させるか</span></h2>
-<p><span lang="en">We replaced the classifier with a three-color output layer and trained it on the same lights. In a second trial we also let the last feature block learn. Both trials started from the same pretrained weights.</span><span lang="ja">同じ表示灯の画像で、分類部分を3色用に交換して学習しました。2回目は、その手前で画像の特徴を取り出す最後のブロックも学習対象にしました。どちらも同じ学習済みの重みから始めています。</span></p>
-<p><span lang="en">The second trial peaked at 29 correct out of 30 before dropping to 27. Both runs used a script on CPU. The final test remains unscored.</span><span lang="ja">2回目は30枚中29枚まで正解し、最後は27枚に下がりました。両方ともCPUでスクリプトから実行し、最終テストは採点していません。</span></p>
+<p><span lang="en">We replaced the classifier with a three-color output layer and trained it on synthetic indicator lights. In a second trial we also let the last feature block learn. Both trials started from the same pretrained weights.</span><span lang="ja">合成した表示灯の画像で、分類部分を3色用に交換して学習しました。2回目は、その手前で画像の特徴を取り出す最後のブロックも学習対象にしました。どちらも同じ学習済みの重みから始めています。</span></p>
+<p><span lang="en">The first trial finished with 28 correct out of 30. The second peaked at 29 and finished with 27. Both runs used a script on CPU. The final test remains unscored.</span><span lang="ja">1回目は最後に30枚中28枚正解。2回目は途中で29枚正解し、最後は27枚に下がりました。両方ともCPUでスクリプトから実行し、最終テストは採点していません。</span></p>
 <a lang="en" href="https://github.com/microtaro/llm-agents-for-VisionModel/blob/main/docs/models.md#choosing-a-model">See the prompt and code change ↗</a>
 <a lang="ja" href="https://github.com/microtaro/llm-agents-for-VisionModel/blob/main/docs/models.ja.md#モデルの選び方">AIへの依頼例とコードの変更を見る ↗</a>
 </div>
@@ -117,15 +135,17 @@ button{min-height:48px}
 </table>
 </div>
 </details>
-<a lang="en" href="https://github.com/microtaro/llm-agents-for-VisionModel/blob/main/docs/models.md">Browse all 78 models and components ↗</a>
-<a lang="ja" href="https://github.com/microtaro/llm-agents-for-VisionModel/blob/main/docs/models.ja.md">モデルと部品の一覧を見る（全78件）↗</a>
+</div>
+<div class="walkthrough">
+<h2><span lang="en">Video · Which predictions changed during training?</span><span lang="ja">操作動画 · 学習の途中で、どの画像の予測が変わった？</span></h2>
+<p><span lang="en">Use the learning curve to trace a dim blue light the classifier first called red. See what the agent checks before recommending real-world use.</span><span lang="ja">表示灯の色を見分ける小さな分類器で、学習曲線と予測の見方を紹介します。暗い青の表示灯に注目し、現場で使えるかAIに尋ねます。</span></p>
 </div>
 <div class="watch">
 <div>
 <video controls playsinline muted preload="metadata" width="1440" height="1008" poster="media/poster.en.jpg" src="demo.en.mp4" aria-label="Indicator light experiment"></video>
 <p class="caption"></p>
 <div class="under"><span><span lang="en">1 min 02 s · On-screen captions · No audio</span><span lang="ja">1分02秒 · 字幕付き · 音声なし</span></span><a id="download" href="demo.en.mp4" download><span lang="en">Download MP4</span><span lang="ja">MP4を保存</span></a></div>
-<p class="note"><span lang="en">Recorded in the app using a completed CPU trial. The English version translates the saved Japanese experiment and conversation. Measurements are unchanged.</span><span lang="ja">CPUで実行済みの試行をアプリで開いて収録しました。英語版は保存済みの実験文と会話を英訳しています。測定値は両言語で共通です。</span></p>
+<p class="note"><span lang="en">Recorded in the app using a small classifier trained from scratch on CPU. The English version translates the saved Japanese experiment and conversation. Measurements are unchanged.</span><span lang="ja">小さな分類器をCPUで一から学習させた試行をアプリで開いて収録しました。英語版は保存済みの実験文と会話を英訳しています。測定値は両言語で共通です。</span></p>
 </div>
 <aside>
 <h2><span lang="en">Jump to a scene</span><span lang="ja">場面を選んで再生</span></h2>
@@ -193,7 +213,7 @@ function language() {
   const ja = location.hash === "#ja"
   const lang = ja ? "ja" : "en"
   document.documentElement.lang = lang
-  document.title = (ja ? "表示灯の色を見分ける" : "Classify indicator lights") + " · LLM Agents for VisionModel"
+  document.title = (ja ? "既存の画像モデルを改良する" : "Improve existing vision models") + " · LLM Agents for VisionModel"
   for (const link of langs) {
     if (link.hreflang === lang) link.setAttribute("aria-current", "page")
     else link.removeAttribute("aria-current")

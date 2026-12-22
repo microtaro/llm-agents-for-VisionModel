@@ -4,21 +4,33 @@
 
 <h1 align="center">LLM Agents for VisionModel</h1>
 
-**Fine-tune pretrained vision models on your own images with AI agents.** Describe what you want to recognize. The agent proposes a plan and writes or revises the training code for each trial. You choose the models, set a run budget and compare learning curves and predictions before deciding what to keep.
+**Train, evaluate and improve existing vision models on your own images.**
 
-**Linux only · Development preview v0.1.0** · [Run locally](#run-locally) · [Video](#video) · [Try the example](#try-the-example) · [Use your own images](#use-your-own-images)
+> Example goal · “Can we reduce inference time per image on this PC without losing accuracy?”
 
-## Which models can I use?
+Set a goal and a run budget. An AI agent starts from a pretrained model, studies learning curves and inspects mistakes. It then **tests changes to the model architecture or training method on the same evaluation images**. Each result guides the next trial.
 
-[**Browse all 78 models and components**](docs/models.md) · Start with MobileNetV3 or ResNet for classification, Faster R-CNN or RT-DETRv2 for detection, or Mask R-CNN for segmentation. The catalog also includes feature extractors such as DINOv3 and components for OCR.
+Review each proposal or let the agent run trials within the limits you set. You decide which model to keep.
 
-To recognize red, green and blue indicator lights, ask the agent to **replace the classifier in a pretrained MobileNetV3 Small with a three-class output layer**. Train just that layer, then see what changes if you also fine-tune the last feature block on the same images.
+**Linux only · Development preview v0.1.0** · [Browse 78 models and components](docs/models.md) · [Run locally](#run-locally) · [Video](#video) · [Use your own images](#use-your-own-images)
 
-[Choose a model and try a prompt](docs/models.md#choosing-a-model) · [Compare the two training runs](docs/models.md#fine-tuning-on-indicator-lights)
+## What can I test?
+
+Start with a pretrained model for [classification](docs/models.md#classification), [detection](docs/models.md#object-detection) or [segmentation](docs/models.md#instance-segmentation). The catalog also includes [feature extractors](docs/models.md#feature-extractors) and [OCR models](docs/models.md#reading-text).
+
+| Example goal | What to try | How to judge the change |
+| --- | --- | --- |
+| Speed up inference | Compare MobileNetV3 Small and ResNet-18. Try a smaller input size. | Compare accuracy and inference time per image on the same PC. |
+| Shorten training | Reuse pretrained weights and vary which layers you retrain. | Check which runs meet your accuracy target and compare their training times. |
+| Miss fewer small objects | Start with a detector such as Faster R-CNN. Change how you sample training images or modify the layers that predict box locations. | Check the same images for both missed objects and false detections. |
+
+You can also try adding a layer to the model. Compare each change against the original to see whether it improves speed or accuracy.
+
+[Choose a model and try a prompt](docs/models.md#choosing-a-model) · [See measured results for MobileNetV3 Small](docs/models.md#fine-tuning-on-indicator-lights) · [Try the sample images](#try-the-example)
 
 ## Video
 
-**All 30 images correct. Would you deploy the model?** This video uses the same lights to train a tiny classifier from scratch on CPU. Look for the dim blue light the model initially calls red.
+**Which predictions changed during training?** Follow a small classifier as it learns to recognize indicator lights. Track the dim blue light it initially calls red, then ask the agent whether the model is ready for real photos.
 
 [![Watch the full English walkthrough of the training curve, predictions and agent report](docs/demo.en.gif)](docs/demo.en.mp4?raw=true)
 
@@ -34,7 +46,7 @@ To recognize red, green and blue indicator lights, ask the agent to **replace th
 | 0:33 | Open the third image in the gallery and compare its predictions at steps 0, 4 and 24. |
 | 0:47 | Read the agent’s answer about deployment and open the evidence behind it. |
 
-This recording shows a completed run. A script set up the trial and trained the classifier. The AI agent inspected the results and training examples, then answered the deployment question. The English recording uses the English interface with the saved Japanese experiment text and conversation translated for the video. The measurements are unchanged.
+This recording shows a completed run. A script set up the trial and trained this small classifier from scratch on CPU. The AI agent inspected the results and training examples, then answered the deployment question. The English recording uses the English interface with the saved Japanese experiment text and conversation translated for the video. The measurements are unchanged.
 
 For a chapter menu, open `docs/index.html` from the extracted repository. Switch between **English** and **日本語** at the same point in the video.
 

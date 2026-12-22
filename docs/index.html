@@ -42,6 +42,8 @@ p{margin:0}
 .walkthrough h2{margin-bottom:5px}
 .walkthrough p{color:var(--sub);text-wrap:pretty}
 .lead{font-size:clamp(16px,1.25vw,19px);color:var(--sub);line-height:1.65;text-wrap:pretty}
+.lead+.lead{margin-top:8px}
+.lead strong{color:var(--ink)}
 .models{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px 32px;margin-top:18px;font-size:clamp(15px,1.2vw,17px)}
 .models summary{color:var(--accent);cursor:pointer;font-weight:600}
 .models summary:hover{text-decoration:underline;text-underline-offset:.24em}
@@ -121,7 +123,8 @@ button{min-height:48px}
 </header>
 <main>
 <h1><span lang="en">Improve existing vision models on your own images</span><span lang="ja">訓練と評価を重ねて、<span>既存の画像モデルを改良する</span></span></h1>
-<p class="lead"><span lang="en">Set a goal and a run budget. An AI agent starts from pretrained weights, trains on your images and examines learning curves and mistakes. Within the limits you set, it can change the model architecture or training method and test again on the same images. You decide which model to keep.</span><span lang="ja">目標と実行回数の上限を決めると、AIエージェントが手元の画像で学習済みモデルを訓練・評価します。学習曲線や誤判定を手がかりに、任せた範囲でモデルの構造や学習方法を変え、同じ画像で再評価します。どのモデルを採用するかは自分で決められます。</span></p>
+<p class="lead"><span lang="en">An AI agent fine-tunes and evaluates a pretrained model on your images. You set the goal and run budget. Within those limits, the LLM is free to form hypotheses and choose what to try next.</span><span lang="ja">AIエージェントが手元の画像で学習済みモデルを訓練・評価します。目標と実行回数の上限を決めると、LLMは自分で仮説を立て、任された範囲で試す方法や順番を自由に選びます。</span></p>
+<p class="lead"><span lang="en">The <strong>experiment ontology</strong> links plans, hypotheses, trials, evaluations and decisions so you can follow the work at the level of detail you need. Read a report for the findings or open a trial to see what changed and how the agent measured it.</span><span lang="ja">その過程を人が追いやすいように、計画・仮説・試行・評価・決定の関係を<strong>実験のオントロジー</strong>として定義しています。「何が分かったか」は報告で、「何を変え、どう測ったか」は個々の試行で確認できます。</span></p>
 <section class="catalog">
 <h2><span lang="en">78 pretrained models and components</span><span lang="ja">対応モデル・部品は全78種</span>
 <a lang="en" href="https://github.com/microtaro/llm-agents-for-VisionModel/blob/main/docs/models.md">Full catalog ↗</a>
@@ -138,7 +141,8 @@ button{min-height:48px}
 <section class="goal">
 <h2><span lang="en">Example experiment</span><span lang="ja">実験の目標例</span></h2>
 <p><span lang="en">Can we cut inference time per image without losing accuracy?</span><span lang="ja">正解率を落とさずに、画像1枚の推論時間を短くできるか？</span></p>
-<p><span lang="en">Compare MobileNetV3 Small with ResNet-18 on the same PC. Try a smaller input size. Check both accuracy and time per image after each change.</span><span lang="ja">同じPCで MobileNetV3 Small と ResNet-18 を比較します。入力画像を小さくする方法も試し、変更ごとに正解率と推論時間の両方を比べます。</span></p>
+<p><span lang="en">The agent might compare MobileNetV3 Small with ResNet-18 on the same PC or try smaller input images first. Either way, you can open a trial from the report, compare accuracy and inference time, and see which images the model classified differently.</span><span lang="ja">同じPCで MobileNetV3 Small と ResNet-18 を比べるか、先に入力画像を小さくしてみるか。どちらから始めても、報告から試行を開いて、変更前後の正解率と推論時間、予測が変わった画像を確認できます。</span></p>
+<p><span lang="en">Within the limits you set, the agent can also change the model architecture or training method and test again on the same images. You decide which model to keep.</span><span lang="ja">LLMは任せた範囲でモデルの構造や学習方法も変え、同じ画像で再評価します。どのモデルを採用するかは自分で決められます。</span></p>
 </section>
 <div class="models">
 <details>
@@ -203,7 +207,7 @@ button{min-height:48px}
 </tbody></table>
 </section>
 </main>
-<footer><span lang="en">Development preview v0.1.0 · Linux only</span><span lang="ja">開発版 v0.1.0 · Linux のみ対応</span><a id="guide" href="https://github.com/microtaro/llm-agents-for-VisionModel/blob/main/README.md"><span lang="en">Installation and example data on GitHub ↗</span><span lang="ja">起動手順とサンプルをGitHubで見る ↗</span></a></footer>
+<footer><span lang="en">Linux only · v0.1.0 preview<br>This early preview may contain bugs. We’re continuing to fix issues and improve features.</span><span lang="ja">Linux のみ対応 · v0.1.0 プレビュー版<br>開発初期のため、不具合が残っている可能性があります。今後も修正と機能改善を続けます。</span><a id="guide" href="https://github.com/microtaro/llm-agents-for-VisionModel/blob/main/README.md"><span lang="en">Installation and example data on GitHub ↗</span><span lang="ja">起動手順とサンプルをGitHubで見る ↗</span></a></footer>
 <script>
 const video = document.querySelector("video")
 const scenes = [...document.querySelectorAll("[data-time]")]

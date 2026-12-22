@@ -6,6 +6,10 @@
 
 **Train, evaluate and improve existing vision models on your own images with AI agents.**
 
+You set the goal and run budget. Within those limits, the LLM is free to form hypotheses and choose what to try next.
+
+The **experiment ontology** links plans, hypotheses, trials, evaluations and decisions so you can follow the work at the level of detail you need. Read a report for the findings or open a trial to see what changed and how the agent measured it.
+
 **Choose from 78 pretrained models and components.** The app downloads weights as needed. [Full catalog](docs/models.md)
 
 | Task | Examples |
@@ -18,11 +22,13 @@
 
 > Example goal · “Can we reduce inference time per image on this PC without losing accuracy?”
 
-Set a goal and a run budget. An AI agent starts from a pretrained model, studies learning curves and inspects mistakes. It then **tests changes to the model architecture or training method on the same evaluation images**. Each result guides the next trial.
+Suppose the agent tries smaller input images. From the report, open that trial to compare inference time and accuracy with the original. You can inspect the same images the agent used to see which predictions changed.
 
-Review each proposal or let the agent run trials within the limits you set. You decide which model to keep.
+The agent studies learning curves and misclassified images, then **tests changes to the model architecture or training method on the same evaluation images**. Review each proposal or let the agent run trials within the limits you set. You decide which model to keep.
 
-**Linux only · Development preview v0.1.0** · [Run locally](#run-locally) · [Video](#video) · [Use your own images](#use-your-own-images)
+**Linux only · v0.1.0 preview** · [Run locally](#run-locally) · [Video](#video) · [Use your own images](#use-your-own-images)
+
+This early preview may contain bugs. We’re continuing to fix issues and improve features.
 
 ## What can I test?
 

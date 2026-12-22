@@ -34,17 +34,19 @@ p{margin:0}
 .catalog dd{margin:2px 0 0;font-weight:600}
 .catalog dd span{white-space:nowrap}
 .catalog p{font-size:14px;color:var(--sub)}
-.pedestrians{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(285px,1fr);gap:clamp(20px,2.4vw,38px);align-items:center;border-bottom:1px solid var(--line);padding:2px 0 23px}
-.pedestrians figure{margin:0;min-width:0}
-.pedestrians figcaption{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;align-items:end;margin-bottom:7px;line-height:1.35;font-size:clamp(13px,1.2vw,18px);font-weight:650}
-.pedestrians figcaption span:first-child{color:var(--sub)}
-.pedestrians img{display:block;width:100%;height:auto;border-radius:6px}
-.pedestrians p{color:var(--sub);line-height:1.6;text-wrap:pretty}
+.example{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(285px,1fr);gap:clamp(20px,2.4vw,38px);align-items:center;border-bottom:1px solid var(--line);padding:2px 0 23px}
+.example h2{text-wrap:balance}
+.example figure{margin:0;min-width:0}
+.example figcaption{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;align-items:end;margin-bottom:7px;line-height:1.35;font-size:clamp(13px,1.2vw,18px);font-weight:650}
+.example figcaption>span:first-child{color:var(--sub)}
+.example img{display:block;width:100%;height:auto;border-radius:6px}
+.example p{color:var(--sub);line-height:1.6;text-wrap:pretty}
 @media(max-width:980px){
-.pedestrians{grid-template-columns:minmax(0,1fr);gap:14px}
-.pedestrians h2{font-size:20px;margin-bottom:6px}
-.pedestrians p{font-size:15px}
-.pedestrians figcaption{font-size:clamp(11px,2.5vw,16px)}
+.example{grid-template-columns:minmax(0,1fr);gap:14px}
+.example>div{grid-row:1}
+.example h2{font-size:20px;margin-bottom:6px}
+.example p{font-size:15px}
+.example figcaption{font-size:clamp(11px,2.5vw,16px)}
 }
 .goal{margin:20px 0 12px;border-left:3px solid var(--accent);padding:2px 0 2px 17px}
 .goal h2{margin:0 0 4px;color:var(--accent);font-size:15px;letter-spacing:0}
@@ -56,10 +58,13 @@ p{margin:0}
 .lead{font-size:clamp(16px,1.25vw,19px);color:var(--sub);line-height:1.65;text-wrap:pretty}
 .lead+.lead{margin-top:8px}
 .lead strong{color:var(--ink)}
-.models{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px 32px;margin-top:18px;font-size:clamp(15px,1.2vw,17px)}
+.models{padding:20px 0;border-bottom:1px solid var(--line)}
+.lights{border:0;padding:0}
+.lights figure{display:grid;grid-template-columns:3fr 4fr;align-items:center;gap:12px}
+.lights a{min-width:0}
+.models details{margin-top:14px}
 .models summary{color:var(--accent);cursor:pointer;font-weight:600}
 .models summary:hover{text-decoration:underline;text-underline-offset:.24em}
-.models details[open]{width:100%}
 .compare{display:grid;grid-template-columns:1fr 1.12fr;align-items:center;gap:24px;margin:16px 0 8px;padding:16px 0;border-block:1px solid var(--line)}
 .compare p{color:var(--sub);line-height:1.65;margin-bottom:10px}
 .compare th,.compare td{text-align:center;padding:9px 4px}
@@ -150,33 +155,36 @@ button{min-height:48px}
 </dl>
 <p><span lang="en">The app downloads pretrained weights as needed.</span><span lang="ja">学習済みの重みは必要なときにダウンロードします。</span></p>
 </section>
-<section class="pedestrians">
+<section class="example pedestrians">
 <figure>
 <figcaption><span><span lang="en">Input</span><span lang="ja">入力画像</span></span><span>SAM 3</span><span>RF-DETR-Seg XXLarge</span></figcaption>
 <a lang="en" href="media/pedestrians.en.png"><img width="1419" height="549" src="media/pedestrians.en.png" alt="Reference boxes and the pedestrian masks from SAM 3 and RF-DETR-Seg XXLarge. Open full size."></a>
 <a lang="ja" href="media/pedestrians.ja.png"><img width="1419" height="549" src="media/pedestrians.ja.png" alt="正解の枠を付けた入力画像と、SAM 3 と RF-DETR-Seg XXLarge が歩行者と判定した領域。原寸で開く。"></a>
 </figure>
 <div>
-<h2><span lang="en">Compare pedestrian masks</span><span lang="ja">歩行者の検出結果を比べる</span></h2>
+<h2><span lang="en">Example 1 · Segment individual pedestrians</span><span lang="ja">例1 歩行者ごとの領域を検出する</span></h2>
 <p><span lang="en">Both models found all four pedestrians in this AI-generated image without fine-tuning. Look at the black backpack in the foreground. The green mask from RF-DETR-Seg covers more of it than the mask from SAM 3.</span><span lang="ja">入力にはAIで生成した街路の画像を使いました。両モデルとも追加学習なしで4人を検出しました。手前の黒いリュックに注目すると、人物と判定した範囲（緑色）の違いが分かります。</span></p>
 </div>
 </section>
-<section class="goal">
-<h2><span lang="en">Example experiment</span><span lang="ja">実験の目標例</span></h2>
-<p><span lang="en">Can we cut inference time per image without losing accuracy?</span><span lang="ja">正解率を落とさずに、画像1枚の推論時間を短くできるか？</span></p>
-<p><span lang="en">The agent might compare MobileNetV3 Small with ResNet-18 on the same PC or try smaller input images first. Either way, you can open a trial from the report, compare accuracy and inference time, and see which images the model classified differently.</span><span lang="ja">同じPCで MobileNetV3 Small と ResNet-18 を比べるか、先に入力画像を小さくしてみるか。どちらから始めても、報告から試行を開いて、変更前後の正解率と推論時間、予測が変わった画像を確認できます。</span></p>
-<p><span lang="en">Within the limits you set, the agent can also change the model architecture or training method and test again on the same images. You decide which model to keep.</span><span lang="ja">LLMは任せた範囲でモデルの構造や学習方法も変え、同じ画像で再評価します。どのモデルを採用するかは自分で決められます。</span></p>
-</section>
-<div class="models">
+<section class="models">
+<div class="example lights">
+<figure>
+<a lang="en" href="media/mobilenet-v3-small-model.en.png"><img width="1440" height="964" src="media/mobilenet-v3-small-model.en.png" alt="Model layers and predictions for a green indicator light. Open full size."></a>
+<a lang="ja" href="media/mobilenet-v3-small-model.ja.png"><img width="1440" height="990" src="media/mobilenet-v3-small-model.ja.png" alt="緑の表示灯に対する予測とモデルの層構成。原寸で開く。"></a>
+<a lang="en" href="media/mobilenet-v3-small-curve.en.png"><img width="1440" height="735" src="media/mobilenet-v3-small-curve.en.png" alt="Accuracy on the same 30 indicator light images over time. Open full size."></a>
+<a lang="ja" href="media/mobilenet-v3-small-curve.ja.png"><img width="1440" height="735" src="media/mobilenet-v3-small-curve.ja.png" alt="同じ表示灯の画像30枚で測った正解率の推移。原寸で開く。"></a>
+</figure>
+<div>
+<h2><span lang="en">Example 2 · Classify indicator lights by color</span><span lang="ja">例2 表示灯の色を分類する</span></h2>
+<p><span lang="en">In a separate experiment, we fine-tuned MobileNetV3 Small to classify synthetic images of indicator lights as red, green or blue. One trial trained only the new output layer. The other also trained the last feature extraction block.</span><span lang="ja">別の実験では、合成画像に写る表示灯の色を赤・緑・青に分類するため、MobileNetV3 Small を微調整しました。新しい出力層だけを学習する場合と、特徴抽出の最後のブロックも学習する場合を比べました。</span></p>
+</div>
+</div>
 <details>
-<summary><span lang="en">Measured accuracy · Two ways to fine-tune MobileNetV3 Small</span><span lang="ja">正解率の実測例 · MobileNetV3 Small で学習する層を変えた結果</span></summary>
+<summary><span lang="en">Compare accuracy across training steps</span><span lang="ja">学習途中と終了時の正解数を比べる</span></summary>
 <div class="compare">
 <div>
-<h2><span lang="en">Which layers should learn?</span><span lang="ja">どの層まで学習させるか</span></h2>
-<p><span lang="en">We replaced the classifier with a three-color output layer and trained it on synthetic indicator lights. In a second trial we also let the last feature block learn. Both trials started from the same pretrained weights.</span><span lang="ja">合成した表示灯の画像で、分類部分を3色用に交換して学習しました。2回目は、その手前で画像の特徴を取り出す最後のブロックも学習対象にしました。どちらも同じ学習済みの重みから始めています。</span></p>
-<p><span lang="en">The first trial finished with 28 correct out of 30. The second peaked at 29 and finished with 27. Both runs used a script on CPU. The final test remains unscored.</span><span lang="ja">1回目は最後に30枚中28枚正解。2回目は途中で29枚正解し、最後は27枚に下がりました。両方ともCPUでスクリプトから実行し、最終テストは採点していません。</span></p>
-<p lang="en"><a href="media/mobilenet-v3-small-model.en.png">Model layers ↗</a> · <a href="media/mobilenet-v3-small-curve.en.png">Learning curves ↗</a></p>
-<p lang="ja"><a href="media/mobilenet-v3-small-model.ja.png">モデルの層構成 ↗</a> · <a href="media/mobilenet-v3-small-curve.ja.png">学習曲線 ↗</a></p>
+<p><span lang="en">Both trials started from the same pretrained weights. We trained each model for four epochs on the same 66 images.</span><span lang="ja">両試行とも同じ学習済みの重みから始め、同じ66枚で4エポックずつ学習しました。</span></p>
+<p><span lang="en">The first trial finished with 28 correct out of 30. The second peaked at 29 at step 9 and finished with 27. Both runs used a script on CPU. The final test remains unscored.</span><span lang="ja">1回目は最後に30枚中28枚正解。2回目は途中で29枚正解し、最後は27枚に下がりました。両方ともCPUでスクリプトから実行し、最終テストは採点していません。</span></p>
 <a lang="en" href="https://github.com/microtaro/llm-agents-for-VisionModel/blob/main/docs/models.md#choosing-a-model">See the prompt and code change ↗</a>
 <a lang="ja" href="https://github.com/microtaro/llm-agents-for-VisionModel/blob/main/docs/models.ja.md#モデルの選び方">AIへの依頼例とコードの変更を見る ↗</a>
 </div>
@@ -193,10 +201,16 @@ button{min-height:48px}
 </table>
 </div>
 </details>
-</div>
+</section>
+<section class="goal">
+<h2><span lang="en">A goal you could give the agent</span><span lang="ja">AIに依頼できる目標の例</span></h2>
+<p><span lang="en">Can we cut inference time per image without losing accuracy?</span><span lang="ja">正解率を落とさずに、画像1枚の推論時間を短くできるか？</span></p>
+<p><span lang="en">The agent might compare MobileNetV3 Small with ResNet-18 on the same PC or try smaller input images first. Either way, you can open a trial from the report, compare accuracy and inference time, and see which images the model classified differently.</span><span lang="ja">同じPCで MobileNetV3 Small と ResNet-18 を比べるか、先に入力画像を小さくしてみるか。どちらから始めても、報告から試行を開いて、変更前後の正解率と推論時間、予測が変わった画像を確認できます。</span></p>
+<p><span lang="en">Within the limits you set, the agent can also change the model architecture or training method and test again on the same images. You decide which model to keep.</span><span lang="ja">LLMは任せた範囲でモデルの構造や学習方法も変え、同じ画像で再評価します。どのモデルを採用するかは自分で決められます。</span></p>
+</section>
 <div class="walkthrough">
 <h2><span lang="en">Video · Which predictions changed during training?</span><span lang="ja">操作動画 · 学習の途中で、どの画像の予測が変わった？</span></h2>
-<p><span lang="en">Use the learning curve to trace a dim blue light the classifier first called red. See what the agent checks before recommending real-world use.</span><span lang="ja">表示灯の色を見分ける小さな分類器で、学習曲線と予測の見方を紹介します。暗い青の表示灯に注目し、現場で使えるかAIに尋ねます。</span></p>
+<p><span lang="en">This video shows a separate experiment that trains a small classifier from scratch on the same indicator light images as Example 2. Follow the dim blue light the classifier initially calls red.</span><span lang="ja">動画は例2と同じ表示灯の画像で、小さな分類器を一から学習した別の実験です。初めは赤と間違えていた暗い青の表示灯を、学習曲線に沿って追います。</span></p>
 </div>
 <div class="watch">
 <div>

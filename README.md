@@ -6,6 +6,10 @@
 
 **Train, evaluate and improve existing vision models on your own images with AI agents.**
 
+**Linux only · v0.1.0 preview** · [Run locally](#run-locally) · [Video](#video) · [Use your own images](#use-your-own-images)
+
+This early preview may contain bugs. We’re continuing to fix issues and improve features.
+
 You set the goal and run budget. Within those limits, the LLM is free to form hypotheses and choose what to try next.
 
 The **experiment ontology** links plans, hypotheses, trials, evaluations and decisions so you can follow the work at the level of detail you need. Read a report for the findings or open a trial to see what changed and how the agent measured it.
@@ -20,25 +24,31 @@ The **experiment ontology** links plans, hypotheses, trials, evaluations and dec
 | [Feature extraction](docs/models.md#feature-extractors) | DINOv3, SigLIP 2 |
 | [OCR](docs/models.md#reading-text) | PP-OCRv6, GLM-OCR |
 
-**Compare pedestrian masks on the same image.** From left to right, the app shows the reference boxes, SAM 3 (trial 1) and RF-DETR-Seg XXLarge (trial 2).
+## Example 1 · Segment individual pedestrians
+
+We compared two pretrained models on the same AI-generated street scene **without fine-tuning**. From left to right, the app shows the reference boxes, SAM 3 (trial 1) and RF-DETR-Seg XXLarge (trial 2).
 
 [![Screenshot of the app comparing the pedestrian masks from SAM 3 and RF-DETR-Seg XXLarge](docs/media/pedestrians.en.png)](docs/media/pedestrians.en.png)
 
-Both models found all four pedestrians in this AI-generated image without fine-tuning. Look at the black backpack in the foreground. The green mask from RF-DETR-Seg covers more of it than the mask from SAM 3.
+Both models found all four pedestrians in this image. Look at the black backpack in the foreground. The green mask from RF-DETR-Seg covers more of it than the mask from SAM 3.
 
-**Fine-tune MobileNetV3 Small.** Inspect [the model layers](docs/media/mobilenet-v3-small-model.en.png) and [how accuracy changed](docs/media/mobilenet-v3-small-curve.en.png) on the same 30 indicator light images.
+## Example 2 · Classify indicator lights by color
+
+In a separate experiment, we **fine-tuned MobileNetV3 Small** to classify synthetic images of indicator lights as red, green or blue. One trial trained only the new output layer. The other also trained the last feature extraction block.
+
+| Model layers and a prediction | Learning curves for both trials |
+| --- | --- |
+| [![Model layers and predictions for a green indicator light](docs/media/mobilenet-v3-small-model.en.png)](docs/media/mobilenet-v3-small-model.en.png) | [![Accuracy over time on the same 30 indicator light images](docs/media/mobilenet-v3-small-curve.en.png)](docs/media/mobilenet-v3-small-curve.en.png) |
+
+On the same 30 evaluation images, the first trial finished with 28 correct predictions. The second peaked at 29 at step 9 and finished with 27. [Training setup and results by step](docs/models.md#fine-tuning-on-indicator-lights)
+
+## What can I test?
 
 > Example goal · “Can we reduce inference time per image on this PC without losing accuracy?”
 
 Suppose the agent tries smaller input images. From the report, open that trial to compare inference time and accuracy with the original. You can inspect the same images the agent used to see which predictions changed.
 
 The agent studies learning curves and misclassified images, then **tests changes to the model architecture or training method on the same evaluation images**. Review each proposal or let the agent run trials within the limits you set. You decide which model to keep.
-
-**Linux only · v0.1.0 preview** · [Run locally](#run-locally) · [Video](#video) · [Use your own images](#use-your-own-images)
-
-This early preview may contain bugs. We’re continuing to fix issues and improve features.
-
-## What can I test?
 
 | Example goal | What to try | How to judge the change |
 | --- | --- | --- |
@@ -48,11 +58,11 @@ This early preview may contain bugs. We’re continuing to fix issues and improv
 
 You can also try adding a layer to the model. Compare each change against the original to see whether it improves speed or accuracy.
 
-[Choose a model and try a prompt](docs/models.md#choosing-a-model) · [See measured results for MobileNetV3 Small](docs/models.md#fine-tuning-on-indicator-lights) · [Try the sample images](#try-the-example)
+[Choose a model and try a prompt](docs/models.md#choosing-a-model) · [Try the sample images](#try-the-example)
 
 ## Video
 
-**Which predictions changed during training?** Follow a small classifier as it learns to recognize indicator lights. Track the dim blue light it initially calls red, then ask the agent whether the model is ready for real photos.
+**Which predictions changed during training?** This video shows a separate experiment that trains a small classifier from scratch on the same indicator light images as Example 2. Track the dim blue light it initially calls red, then ask the agent whether the model is ready for real photos.
 
 [![Watch the full English walkthrough of the training curve, predictions and agent report](docs/demo.en.gif)](docs/demo.en.mp4?raw=true)
 

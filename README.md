@@ -4,13 +4,21 @@
 
 <h1 align="center">LLM Agents for VisionModel</h1>
 
-**Train and evaluate computer vision models with AI agents.** Describe what a model should recognize in your images. Review the agent’s plan, set a budget and compare predictions as training progresses. You decide which model to keep.
+**Fine-tune pretrained vision models on your own images with AI agents.** Describe what you want to recognize. The agent proposes a plan and writes or revises the training code for each trial. You choose the models, set a run budget and compare learning curves and predictions before deciding what to keep.
 
-**Linux only · Development preview v0.1.0** · [Run locally](#run-locally) · [Try the example](#try-the-example) · [Use your own images](#use-your-own-images)
+**Linux only · Development preview v0.1.0** · [Run locally](#run-locally) · [Video](#video) · [Try the example](#try-the-example) · [Use your own images](#use-your-own-images)
+
+## Which models can I use?
+
+[**Browse all 78 models and components**](docs/models.md) · Start with MobileNetV3 or ResNet for classification, Faster R-CNN or RT-DETRv2 for detection, or Mask R-CNN for segmentation. The catalog also includes feature extractors such as DINOv3 and components for OCR.
+
+To recognize red, green and blue indicator lights, ask the agent to **replace the classifier in a pretrained MobileNetV3 Small with a three-class output layer**. Train just that layer, then see what changes if you also fine-tune the last feature block on the same images.
+
+[Choose a model and try a prompt](docs/models.md#choosing-a-model) · [Compare the two training runs](docs/models.md#fine-tuning-on-indicator-lights)
 
 ## Video
 
-**All 30 images correct. Would you deploy the model?** Follow a CPU experiment that classifies indicator lights as red, green or blue. Look for the dim blue light the model initially calls red.
+**All 30 images correct. Would you deploy the model?** This video uses the same lights to train a tiny classifier from scratch on CPU. Look for the dim blue light the model initially calls red.
 
 [![Watch the full English walkthrough of the training curve, predictions and agent report](docs/demo.en.gif)](docs/demo.en.mp4?raw=true)
 
@@ -55,7 +63,7 @@ All 30 selection images were synthetic. The 15 final test images were left untou
 
 The interface opens in English. In **Settings → Language**, choose **日本語** to switch immediately. The browser remembers your choice. [Watch the language switch](docs/media/language.gif).
 
-To work with an agent, install and sign in to Codex CLI or Claude Code on the same machine. In **Settings**, choose a model available to your account. Requests can include images, prompts and document excerpts. Check what you can share with your provider. Model weights may require separate downloads and acceptance of the provider’s terms.
+To work with an agent, install and sign in to Codex CLI or Claude Code on the same machine. Choose the agent’s language model in **Settings**. Choose the vision model to train in the experiment’s **Plan**. Requests can include images, prompts and document excerpts. Check what you can share with your provider. Model weights may require separate downloads and acceptance of the provider’s terms.
 
 ## Try the example
 
@@ -67,7 +75,7 @@ backend/.venv/bin/python -I examples/indicator_lights.py
 
 Reload the library, open **Indicator lights** and choose **Use this dataset**. The split contains 72 training images, 30 for model selection, 18 for monitoring and 15 for the final test.
 
-For a new experiment, give it a name and a goal, then discuss a plan with the agent. Try this request.
+Give the experiment a name and a goal. To start from pretrained weights, try the [MobileNetV3 prompt](docs/models.md#choosing-a-model). To try the experiment in the video, ask the agent the following.
 
 > Classify each light as red, green or blue. Aim for at least 90% accuracy on the selection set. Use one CPU run. Start with a linear classifier on the average RGB values. Show me a dim light before and after training. Leave the final test untouched.
 
@@ -84,7 +92,9 @@ backend/.venv/bin/python -I -m modelloop snapshot coco ./my-dataset \
 
 This reserves 8 images for selection, 6 for monitoring and 8 for the final test. The rest train the model. Adjust these counts to leave enough training data. Add `--masks` if every object has a segmentation mask.
 
-Reload the library and choose **Use this dataset**. For example, ask the agent to compare two detectors within a two-run budget and show examples of missed objects and false detections.
+Reload the library and choose **Use this dataset**. For example, ask the agent to compare two [object detectors](docs/models.md#object-detection).
+
+> Fine-tune `fasterrcnn_resnet50_fpn_v2` and `rtdetr_v2_r18vd` from pretrained weights on my labels. Allow one run each, two in total. Compare missed objects and false detections on the same images.
 
 ## Research and storage
 

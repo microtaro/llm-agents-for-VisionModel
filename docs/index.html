@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Classify indicator lights · LLM Agents for VisionModel</title>
-<meta name="description" content="Watch a vision model learn to classify indicator lights. Inspect training curves, compare predictions and ask an AI agent about deployment.">
+<meta name="description" content="Train a classifier on indicator lights, compare two ways to fine-tune MobileNetV3 Small and browse 78 vision models and components.">
 <link rel="icon" href="media/visionmodel.png">
 <script>if (location.hash === "#ja") document.documentElement.lang = "ja"</script>
 <style>
@@ -27,6 +27,16 @@ nav a:hover{color:var(--accent)}
 h1{font-size:clamp(27px,3.2vw,47px);line-height:1.17;letter-spacing:-.035em;margin:26px 0 10px;text-wrap:balance}
 p{margin:0}
 .lead{font-size:clamp(16px,1.25vw,19px);color:var(--sub);text-wrap:pretty}
+.models{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:6px 26px;margin-top:16px;font-size:clamp(15px,1.2vw,17px)}
+.models summary{color:var(--accent);cursor:pointer;font-weight:600}
+.models summary:hover{text-decoration:underline;text-underline-offset:.24em}
+.models details[open]{width:100%}
+.compare{display:grid;grid-template-columns:1fr 1.12fr;align-items:center;gap:24px;margin:16px 0 8px;padding:16px 0;border-block:1px solid var(--line)}
+.compare p{color:var(--sub);line-height:1.65;margin-bottom:10px}
+.compare th,.compare td{text-align:center;padding:9px 4px}
+.compare tr>:first-child{text-align:left}
+.compare strong{color:var(--accent)}
+.compare tr:last-child>*{border-bottom:0}
 .watch{margin-top:23px;display:grid;grid-template-columns:minmax(0,1fr) clamp(274px,24vw,356px);gap:clamp(20px,2.6vw,42px);align-items:start}
 .caption{margin:14px 0 0;font-weight:500;color:#f1f4ff;font-size:clamp(16px,1.2vw,18px);min-height:3.1em;line-height:1.55}
 video{display:block;width:100%;height:auto;aspect-ratio:10/7;background:#090b22;outline:1px solid var(--line);border-radius:10px}
@@ -47,11 +57,12 @@ table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font
 th,td{border-bottom:1px solid var(--line);text-align:left;padding:9px 6px}
 th{color:var(--sub);font-weight:500}
 th:last-child,td:last-child{text-align:right}
-td:nth-child(2){color:#b6c6ff}
-tr:first-child td:nth-child(2){color:#ffb6ba}
+.detail td:nth-child(2){color:#b6c6ff}
+.detail tr:first-child td:nth-child(2){color:#ffb6ba}
 footer{padding:20px 0 36px}
 @media(max-width:1030px){
-.watch{grid-template-columns:1fr}
+.watch,.compare{grid-template-columns:1fr}
+.compare{gap:8px}
 .chapters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:22px}
 .detail{grid-template-columns:auto 1fr}
 table{grid-column:1/-1}
@@ -81,7 +92,34 @@ button{min-height:48px}
 </header>
 <main>
 <h1><span lang="en">30 out of 30 correct. Ready to deploy?</span><span lang="ja">30枚すべて正解。もう現場で使える？</span></h1>
-<p class="lead"><span lang="en">Watch a model learn to classify indicator lights, then see what the AI agent checks before recommending a rollout.</span><span lang="ja">表示灯の色を学ぶ画像モデル。学習途中の予測を比べ、現場で使えるかAIに聞きました。</span></p>
+<p class="lead"><span lang="en">Watch a tiny classifier learn the colors of indicator lights from scratch, then see what an AI agent checks before deployment.</span><span lang="ja">動画では小さな分類器に表示灯の色を一から学習させ、現場で使えるかAIに聞きました。</span></p>
+<div class="models">
+<details>
+<summary><span lang="en">How does fine-tuning MobileNetV3 Small change the results?</span><span lang="ja">学習済みの MobileNetV3 Small を微調整すると？</span></summary>
+<div class="compare">
+<div>
+<h2><span lang="en">Which layers should learn?</span><span lang="ja">どの層まで学習させるか</span></h2>
+<p><span lang="en">We replaced the classifier with a three-color output layer and trained it on the same lights. In a second trial we also let the last feature block learn. Both trials started from the same pretrained weights.</span><span lang="ja">同じ表示灯の画像で、分類部分を3色用に交換して学習しました。2回目は、その手前で画像の特徴を取り出す最後のブロックも学習対象にしました。どちらも同じ学習済みの重みから始めています。</span></p>
+<p><span lang="en">The second trial peaked at 29 correct out of 30 before dropping to 27. Both runs used a script on CPU. The final test remains unscored.</span><span lang="ja">2回目は30枚中29枚まで正解し、最後は27枚に下がりました。両方ともCPUでスクリプトから実行し、最終テストは採点していません。</span></p>
+<a lang="en" href="https://github.com/microtaro/llm-agents-for-VisionModel/blob/main/docs/models.md#choosing-a-model">See the prompt and code change ↗</a>
+<a lang="ja" href="https://github.com/microtaro/llm-agents-for-VisionModel/blob/main/docs/models.ja.md#モデルの選び方">AIへの依頼例とコードの変更を見る ↗</a>
+</div>
+<table>
+<caption><span lang="en">Correct predictions on 30 selection images</span><span lang="ja">選定用30枚のうち正解した枚数</span></caption>
+<thead><tr><th scope="col"><span lang="en">Step</span><span lang="ja">ステップ</span></th><th scope="col"><span lang="en">Output only</span><span lang="ja">出力層だけ</span></th><th scope="col"><span lang="en">Output + last block</span><span lang="ja">出力層と最後のブロック</span></th></tr></thead>
+<tbody>
+<tr><th scope="row">0</th><td>10</td><td>10</td></tr>
+<tr><th scope="row">3</th><td>20</td><td>19</td></tr>
+<tr><th scope="row">6</th><td>25</td><td>28</td></tr>
+<tr><th scope="row">9</th><td>28</td><td><strong>29</strong></td></tr>
+<tr><th scope="row">12</th><td>28</td><td>27</td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<a lang="en" href="https://github.com/microtaro/llm-agents-for-VisionModel/blob/main/docs/models.md">Browse all 78 models and components ↗</a>
+<a lang="ja" href="https://github.com/microtaro/llm-agents-for-VisionModel/blob/main/docs/models.ja.md">モデルと部品の一覧を見る（全78件）↗</a>
+</div>
 <div class="watch">
 <div>
 <video controls playsinline muted preload="metadata" width="1440" height="1008" poster="media/poster.en.jpg" src="demo.en.mp4" aria-label="Indicator light experiment"></video>

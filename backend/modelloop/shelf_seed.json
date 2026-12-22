@@ -1,0 +1,1508 @@
+[
+ {
+  "name": "resnet18",
+  "library": "torchvision",
+  "params_m": 11.7,
+  "score": 69.758,
+  "score_of": "imagenet_top1",
+  "px": 224,
+  "weights": "IMAGENET1K_V1",
+  "source": "torchvision ResNet18_Weights.IMAGENET1K_V1",
+  "license": "BSD-3-Clause (torchvision; its pretrained weights carry the terms of their training data, ImageNet or COCO: https://docs.pytorch.org/vision/stable/models.html)",
+  "uses": {
+   "classification": "classifier",
+   "detection": "backbone",
+   "segmentation": "backbone",
+   "features": "encoder"
+  },
+  "note": {
+   "ja": "2015 年の ResNet の小さい版。素直な畳み込みの定番で、試しの基準にしやすい。精度は今の軽いモデルより低い。",
+   "en": "The small ResNet (2015). A plain, well-known convolutional network, handy as a baseline; less accurate than today's light models."
+  }
+ },
+ {
+  "name": "mobilenet_v3_small",
+  "library": "torchvision",
+  "params_m": 2.5,
+  "score": 67.668,
+  "score_of": "imagenet_top1",
+  "px": 224,
+  "weights": "IMAGENET1K_V1",
+  "source": "torchvision MobileNet_V3_Small_Weights.IMAGENET1K_V1",
+  "license": "BSD-3-Clause (torchvision; its pretrained weights carry the terms of their training data, ImageNet or COCO: https://docs.pytorch.org/vision/stable/models.html)",
+  "uses": {
+   "classification": "classifier",
+   "detection": "backbone",
+   "segmentation": "backbone",
+   "features": "encoder"
+  },
+  "note": {
+   "ja": "スマートフォン向けに作られた、とても軽い畳み込みのモデル（MobileNetV3）。速さとメモリを詰めたい時に。精度は低め。",
+   "en": "A very light convolutional network made for phones (MobileNetV3), for when speed and memory matter most; its accuracy is low."
+  }
+ },
+ {
+  "name": "mobilenet_v3_large",
+  "library": "torchvision",
+  "params_m": 5.5,
+  "score": 75.274,
+  "score_of": "imagenet_top1",
+  "px": 224,
+  "weights": "IMAGENET1K_V2",
+  "source": "torchvision MobileNet_V3_Large_Weights.IMAGENET1K_V2",
+  "license": "BSD-3-Clause (torchvision; its pretrained weights carry the terms of their training data, ImageNet or COCO: https://docs.pytorch.org/vision/stable/models.html)",
+  "uses": {
+   "classification": "classifier",
+   "detection": "backbone",
+   "segmentation": "backbone",
+   "features": "encoder"
+  },
+  "note": {
+   "ja": "MobileNetV3 の大きい版。小さい版より精度が高く、まだとても軽い。",
+   "en": "The large MobileNetV3: more accurate than the small one and still very light."
+  }
+ },
+ {
+  "name": "mobilenetv4_conv_small.e2400_r224_in1k",
+  "library": "timm",
+  "params_m": 3.8,
+  "score": 73.756,
+  "score_of": "imagenet_top1",
+  "px": 224,
+  "source": "https://huggingface.co/timm/mobilenetv4_conv_small.e2400_r224_in1k",
+  "license": "Apache-2.0 (its model card on Hugging Face)",
+  "uses": {
+   "classification": "classifier",
+   "detection": "backbone",
+   "segmentation": "backbone",
+   "features": "encoder"
+  },
+  "note": {
+   "ja": "MobileNetV4（2024 年）の小さい版。同じくらいの軽さの MobileNetV3 より精度が高い。軽さと精度の釣り合いを取りたい時に。",
+   "en": "The small MobileNetV4 (2024), more accurate than MobileNetV3 at a similar size; for a balance of lightness and accuracy."
+  }
+ },
+ {
+  "name": "mobilenetv4_conv_small_050.e3000_r224_in1k",
+  "library": "timm",
+  "params_m": 2.2,
+  "score": 64.762,
+  "score_of": "imagenet_top1",
+  "px": 224,
+  "source": "https://huggingface.co/timm/mobilenetv4_conv_small_050.e3000_r224_in1k",
+  "license": "Apache-2.0 (its model card on Hugging Face)",
+  "uses": {
+   "classification": "classifier",
+   "detection": "backbone",
+   "segmentation": "backbone",
+   "features": "encoder"
+  },
+  "note": {
+   "ja": "MobileNetV4 small の幅を半分にした版。棚でいちばん軽い部類。とにかく小さく速くしたい時に。",
+   "en": "MobileNetV4 small at half width, among the lightest on the shelf; for when it must be as small and fast as possible."
+  }
+ },
+ {
+  "name": "mobilenetv4_conv_medium.e500_r224_in1k",
+  "library": "timm",
+  "params_m": 9.72,
+  "score": 79.092,
+  "score_of": "imagenet_top1",
+  "px": 224,
+  "source": "https://huggingface.co/timm/mobilenetv4_conv_medium.e500_r224_in1k; the number: timm's ImageNet results (https://github.com/huggingface/pytorch-image-models/blob/main/results/results-imagenet.csv)",
+  "license": "Apache-2.0 (its model card on Hugging Face)",
+  "uses": {
+   "classification": "classifier",
+   "detection": "backbone",
+   "segmentation": "backbone",
+   "features": "encoder"
+  },
+  "note": {
+   "ja": "MobileNetV4（2024 年）の中くらいの版（畳み込みだけ）。小さい版より精度が高く、まだ軽い。",
+   "en": "The medium MobileNetV4 (2024), convolutions only: more accurate than the small one and still light."
+  }
+ },
+ {
+  "name": "mobilenetv4_conv_large.e600_r384_in1k",
+  "library": "timm",
+  "params_m": 32.59,
+  "score": 82.974,
+  "score_of": "imagenet_top1",
+  "px": 384,
+  "source": "https://huggingface.co/timm/mobilenetv4_conv_large.e600_r384_in1k; the number: timm's ImageNet results (https://github.com/huggingface/pytorch-image-models/blob/main/results/results-imagenet.csv)",
+  "license": "Apache-2.0 (its model card on Hugging Face)",
+  "uses": {
+   "classification": "classifier",
+   "detection": "backbone",
+   "segmentation": "backbone",
+   "features": "encoder"
+  },
+  "note": {
+   "ja": "MobileNetV4 の大きい版（畳み込みだけ）。384 px で学習した重みで、軽いモデルの中では精度が高い。",
+   "en": "The large MobileNetV4, convolutions only, with weights trained at 384 px: accurate for a light model."
+  }
+ },
+ {
+  "name": "mobilenetv4_hybrid_medium.ix_e550_r256_in1k",
+  "library": "timm",
+  "params_m": 11.07,
+  "score": 81.478,
+  "score_of": "imagenet_top1",
+  "px": 256,
+  "source": "https://huggingface.co/timm/mobilenetv4_hybrid_medium.ix_e550_r256_in1k; the number: timm's ImageNet results (https://github.com/huggingface/pytorch-image-models/blob/main/results/results-imagenet.csv)",
+  "license": "Apache-2.0 (its model card on Hugging Face)",
+  "uses": {
+   "classification": "classifier",
+   "detection": "backbone",
+   "segmentation": "backbone",
+   "features": "encoder"
+  },
+  "note": {
+   "ja": "MobileNetV4 の中くらいの版に注意（attention）の層を足した物。同じくらいの大きさの畳み込みだけの版より精度が高い。",
+   "en": "The medium MobileNetV4 with attention layers added: more accurate than the convolution-only one of a similar size."
+  }
+ },
+ {
+  "name": "mobilenetv4_hybrid_large.ix_e600_r384_in1k",
+  "library": "timm",
+  "params_m": 37.76,
+  "score": 83.996,
+  "score_of": "imagenet_top1",
+  "px": 384,
+  "source": "https://huggingface.co/timm/mobilenetv4_hybrid_large.ix_e600_r384_in1k; the number: timm's ImageNet results (https://github.com/huggingface/pytorch-image-models/blob/main/results/results-imagenet.csv)",
+  "license": "Apache-2.0 (its model card on Hugging Face)",
+  "uses": {
+   "classification": "classifier",
+   "detection": "backbone",
+   "segmentation": "backbone",
+   "features": "encoder"
+  },
+  "note": {
+   "ja": "MobileNetV4 で最も精度が高い、注意の層を持つ大きい版。端末向けの系統の上端。",
+   "en": "The most accurate MobileNetV4, the large one with attention layers: the top of a family made for devices."
+  }
+ },
+ {
+  "name": "repvit_m0_9.dist_450e_in1k",
+  "library": "timm",
+  "params_m": 5.5,
+  "score": 79.1,
+  "score_of": "imagenet_top1",
+  "px": 224,
+  "source": "https://github.com/THU-MIG/RepViT (README, 450 epochs, distilled)",
+  "license": "Apache-2.0 (its model card on Hugging Face)",
+  "uses": {
+   "classification": "classifier",
+   "detection": "backbone",
+   "segmentation": "backbone",
+   "features": "encoder"
+  },
+  "note": {
+   "ja": "モバイル向けの軽い畳み込みのモデル（RepViT、2023 年）。学習の後に枝をまとめて速くする作り。軽さの割に精度が高い。",
+   "en": "A light convolutional network for mobile (RepViT, 2023) whose branches are merged after training to run fast; accurate for its size."
+  }
+ },
+ {
+  "name": "eva02_tiny_patch14_336.mim_in22k_ft_in1k",
+  "library": "timm",
+  "params_m": 5.8,
+  "score": 80.658,
+  "score_of": "imagenet_top1",
+  "px": 336,
+  "source": "https://huggingface.co/timm/eva02_tiny_patch14_336.mim_in22k_ft_in1k",
+  "license": "MIT (its model card on Hugging Face)",
+  "uses": {
+   "classification": "classifier",
+   "detection": "backbone",
+   "segmentation": "backbone",
+   "features": "encoder"
+  },
+  "note": {
+   "ja": "小さい Vision Transformer（EVA-02 tiny）。大きなデータで事前学習してあり、軽さの割に精度が高い。入力が 336px で、同じ大きさの畳み込みより計算は重め。",
+   "en": "A tiny Vision Transformer (EVA-02) pretrained on large data, accurate for its size. It takes 336px images and costs more compute than a convolutional network of its size."
+  }
+ },
+ {
+  "name": "iformer_s.in1k",
+  "library": "timm",
+  "uses": {
+   "classification": "classifier",
+   "detection": "backbone",
+   "segmentation": "backbone",
+   "features": "encoder"
+  },
+  "params_m": 6.5,
+  "score": 78.8,
+  "score_of": "imagenet_top1",
+  "px": 224,
+  "source": "https://huggingface.co/BillionZheng/iFormer (ImageNet-1K validation Top-1 at 224 px; weights: https://huggingface.co/timm/iformer_s.in1k)",
+  "license": "Code: Apache-2.0 (timm, https://github.com/huggingface/pytorch-image-models/blob/main/LICENSE); weights: MIT (https://huggingface.co/timm/iformer_s.in1k)",
+  "note": {
+   "ja": "スマートフォン向けに作られた iFormer（2025 年）の小さい版。畳み込みと注意を組み合わせ、同じ軽さの MobileNet より精度が高い。",
+   "en": "The small iFormer (2025), made for phones: it mixes convolutions with attention and is more accurate than MobileNets of the same lightness."
+  }
+ },
+ {
+  "name": "iformer_l2_distilled.in1k",
+  "library": "timm",
+  "uses": {
+   "classification": "classifier",
+   "detection": "backbone",
+   "segmentation": "backbone",
+   "features": "encoder"
+  },
+  "params_m": 25.0,
+  "score": 83.9,
+  "score_of": "imagenet_top1",
+  "px": 224,
+  "source": "https://huggingface.co/BillionZheng/iFormer (ImageNet-1K validation Top-1 at 224 px; weights: https://huggingface.co/timm/iformer_l2_distilled.in1k)",
+  "license": "Code: Apache-2.0 (timm, https://github.com/huggingface/pytorch-image-models/blob/main/LICENSE); weights: MIT (https://huggingface.co/timm/iformer_l2_distilled.in1k)",
+  "note": {
+   "ja": "iFormer の大きめの版で、大きいモデルから蒸留した重み。端末向けの系統の中で精度が高い。",
+   "en": "A larger iFormer with weights distilled from a bigger model: accurate for a family made for devices."
+  }
+ },
+ {
+  "name": "repvit_m2_3.dist_450e_in1k",
+  "library": "timm",
+  "uses": {
+   "classification": "classifier",
+   "detection": "backbone",
+   "segmentation": "backbone",
+   "features": "encoder"
+  },
+  "params_m": 23.69,
+  "score": 83.746,
+  "score_of": "imagenet_top1",
+  "px": 224,
+  "source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/main/results/results-imagenet.csv#L471 (ImageNet-1K validation Top-1 at 224 px; weights: https://huggingface.co/timm/repvit_m2_3.dist_450e_in1k)",
+  "license": "Code: Apache-2.0 (timm, https://github.com/huggingface/pytorch-image-models/blob/main/LICENSE); weights: Apache-2.0 (https://huggingface.co/timm/repvit_m2_3.dist_450e_in1k)",
+  "note": {
+   "ja": "RepViT（2024 年）の大きい版。棚の m0.9 と同じ系統で、学習の後に枝をまとめて速くする畳み込みのモデル。m0.9 より精度は高く、重い。",
+   "en": "The large RepViT (2024), the same family as m0.9 on the shelf: a convolutional network whose branches are merged after training to run fast. More accurate than m0.9, and heavier."
+  }
+ },
+ {
+  "name": "tf_efficientnet_b0.aa_in1k",
+  "library": "timm",
+  "uses": {
+   "classification": "classifier",
+   "detection": "backbone",
+   "segmentation": "backbone",
+   "features": "encoder"
+  },
+  "params_m": 5.29,
+  "score": 76.882,
+  "score_of": "imagenet_top1",
+  "px": 224,
+  "source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/main/results/results-imagenet.csv#L1345 (ImageNet-1K validation Top-1 at 224 px; weights: https://huggingface.co/timm/tf_efficientnet_b0.aa_in1k)",
+  "license": "Code: Apache-2.0 (timm, https://github.com/huggingface/pytorch-image-models/blob/main/LICENSE); weights: Apache-2.0 (https://huggingface.co/timm/tf_efficientnet_b0.aa_in1k)",
+  "note": {
+   "ja": "EfficientNet（2019 年）の基本の版（B0）。深さ・幅・入力の大きさを釣り合わせて大きくする系統の一番小さい物で、軽い。",
+   "en": "The base EfficientNet (2019), B0: the smallest of a family that grows depth, width and input size together; light."
+  }
+ },
+ {
+  "name": "tf_efficientnet_b4.aa_in1k",
+  "library": "timm",
+  "uses": {
+   "classification": "classifier",
+   "detection": "backbone",
+   "segmentation": "backbone",
+   "features": "encoder"
+  },
+  "params_m": 19.34,
+  "score": 83.04,
+  "score_of": "imagenet_top1",
+  "px": 380,
+  "source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/main/results/results-imagenet.csv#L588 (ImageNet-1K validation Top-1 at 380 px; weights: https://huggingface.co/timm/tf_efficientnet_b4.aa_in1k)",
+  "license": "Code: Apache-2.0 (timm, https://github.com/huggingface/pytorch-image-models/blob/main/LICENSE); weights: Apache-2.0 (https://huggingface.co/timm/tf_efficientnet_b4.aa_in1k)",
+  "note": {
+   "ja": "EfficientNet の B4。B0 より深く広く、380 px の入力で精度が高い。入力が大きいぶん遅い。",
+   "en": "EfficientNet B4: deeper and wider than B0, accurate with a 380 px input, and slower for it."
+  }
+ },
+ {
+  "name": "tf_efficientnetv2_m.in1k",
+  "library": "timm",
+  "uses": {
+   "classification": "classifier",
+   "detection": "backbone",
+   "segmentation": "backbone",
+   "features": "encoder"
+  },
+  "params_m": 54.14,
+  "score": 84.554,
+  "score_of": "imagenet_top1",
+  "px": 384,
+  "source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/main/results/results-imagenet.csv#L332 (ImageNet-1K validation Top-1 at 384 px; weights: https://huggingface.co/timm/tf_efficientnetv2_m.in1k)",
+  "license": "Code: Apache-2.0 (timm, https://github.com/huggingface/pytorch-image-models/blob/main/LICENSE); weights: Apache-2.0 (https://huggingface.co/timm/tf_efficientnetv2_m.in1k)",
+  "note": {
+   "ja": "EfficientNetV2（2021 年）の中くらいの版。学習が速くなるよう作られた系統で、棚の V2-S より精度が高い。",
+   "en": "The medium EfficientNetV2 (2021), a family made to train fast: more accurate than V2-S on the shelf."
+  }
+ },
+ {
+  "name": "tf_efficientnetv2_l.in1k",
+  "library": "timm",
+  "uses": {
+   "classification": "classifier",
+   "detection": "backbone",
+   "segmentation": "backbone",
+   "features": "encoder"
+  },
+  "params_m": 118.52,
+  "score": 85.202,
+  "score_of": "imagenet_top1",
+  "px": 384,
+  "source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/main/results/results-imagenet.csv#L247 (ImageNet-1K validation Top-1 at 384 px; weights: https://huggingface.co/timm/tf_efficientnetv2_l.in1k)",
+  "license": "Code: Apache-2.0 (timm, https://github.com/huggingface/pytorch-image-models/blob/main/LICENSE); weights: Apache-2.0 (https://huggingface.co/timm/tf_efficientnetv2_l.in1k)",
+  "note": {
+   "ja": "EfficientNetV2 の大きい版。畳み込みのモデルとして精度が高いが、384 px の入力で重い。",
+   "en": "The large EfficientNetV2: accurate for a convolutional network, but heavy with a 384 px input."
+  }
+ },
+ {
+  "name": "mambaout_tiny.in1k",
+  "library": "timm",
+  "uses": {
+   "classification": "classifier",
+   "detection": "backbone",
+   "segmentation": "backbone",
+   "features": "encoder"
+  },
+  "params_m": 26.55,
+  "score": 82.742,
+  "score_of": "imagenet_top1",
+  "px": 224,
+  "source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/main/results/results-imagenet.csv#L631 (ImageNet-1K validation Top-1 at 224 px; weights: https://huggingface.co/timm/mambaout_tiny.in1k)",
+  "license": "Code: Apache-2.0 (timm, https://github.com/huggingface/pytorch-image-models/blob/main/LICENSE); weights: Apache-2.0 (https://huggingface.co/timm/mambaout_tiny.in1k)",
+  "note": {
+   "ja": "MambaOut（2025 年）の小さい版。ゲート付きの畳み込みだけで作り、同じ大きさの ConvNeXt と並ぶ精度。特別な部品が要らない。",
+   "en": "The tiny MambaOut (2025), built of gated convolutions only: as accurate as a ConvNeXt of its size, with no special parts."
+  }
+ },
+ {
+  "name": "convnext_large.fb_in1k",
+  "library": "timm",
+  "uses": {
+   "classification": "classifier",
+   "detection": "backbone",
+   "segmentation": "backbone",
+   "features": "encoder"
+  },
+  "params_m": 197.77,
+  "score": 84.862,
+  "score_of": "imagenet_top1",
+  "px": 288,
+  "source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/main/results/results-imagenet.csv#L296 (ImageNet-1K validation Top-1 at 288 px; weights: https://huggingface.co/timm/convnext_large.fb_in1k)",
+  "license": "Code: Apache-2.0 (timm, https://github.com/huggingface/pytorch-image-models/blob/main/LICENSE); weights: Apache-2.0 (https://huggingface.co/timm/convnext_large.fb_in1k)",
+  "note": {
+   "ja": "ConvNeXt（2022 年）の大きい版を、ImageNet-1k だけで学習した物。棚の convnext_tiny より精度が高いが、とても重い。",
+   "en": "The large ConvNeXt (2022), learnt on ImageNet-1k alone: more accurate than convnext_tiny on the shelf, but very heavy."
+  }
+ },
+ {
+  "name": "swinv2_tiny_window16_256.ms_in1k",
+  "library": "timm",
+  "uses": {
+   "classification": "classifier",
+   "detection": "backbone",
+   "segmentation": "backbone",
+   "features": "encoder"
+  },
+  "params_m": 28.35,
+  "score": 82.828,
+  "score_of": "imagenet_top1",
+  "px": 256,
+  "source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/main/results/results-imagenet.csv#L618 (ImageNet-1K validation Top-1 at 256 px; weights: https://huggingface.co/timm/swinv2_tiny_window16_256.ms_in1k)",
+  "license": "Code: Apache-2.0 (timm, https://github.com/huggingface/pytorch-image-models/blob/main/LICENSE); weights: MIT (https://huggingface.co/timm/swinv2_tiny_window16_256.ms_in1k)",
+  "note": {
+   "ja": "Swin Transformer V2（2022 年）の小さい版。窓ごとに注意を取り、解像度の違う特徴を段ごとに出すので、検出や領域の backbone にしやすい。",
+   "en": "The tiny Swin Transformer V2 (2022): attention within windows and features at several resolutions, so it suits a backbone for boxes and regions."
+  }
+ },
+ {
+  "name": "swinv2_large_window12to24_192to384.ms_in22k_ft_in1k",
+  "library": "timm",
+  "uses": {
+   "classification": "classifier",
+   "detection": "backbone",
+   "segmentation": "backbone",
+   "features": "encoder"
+  },
+  "params_m": 196.74,
+  "score": 87.474,
+  "score_of": "imagenet_top1",
+  "px": 384,
+  "source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/main/results/results-imagenet.csv#L60 (ImageNet-1K validation Top-1 at 384 px; weights: https://huggingface.co/timm/swinv2_large_window12to24_192to384.ms_in22k_ft_in1k)",
+  "license": "Code: Apache-2.0 (timm, https://github.com/huggingface/pytorch-image-models/blob/main/LICENSE); weights: MIT (https://huggingface.co/timm/swinv2_large_window12to24_192to384.ms_in22k_ft_in1k)",
+  "note": {
+   "ja": "Swin Transformer V2 の大きい版（ImageNet-22k で前学習）。精度が高く、段ごとの特徴を出す backbone として強い。重い。",
+   "en": "The large Swin Transformer V2, pretrained on ImageNet-22k: accurate, and a strong backbone with features at several resolutions. Heavy."
+  }
+ },
+ {
+  "name": "beitv2_large_patch16_224.in1k_ft_in1k",
+  "library": "timm",
+  "uses": {
+   "classification": "classifier",
+   "detection": "backbone",
+   "segmentation": "backbone",
+   "features": "encoder"
+  },
+  "params_m": 304.43,
+  "score": 87.414,
+  "score_of": "imagenet_top1",
+  "px": 224,
+  "source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/main/results/results-imagenet.csv#L65 (ImageNet-1K validation Top-1 at 224 px; weights: https://huggingface.co/timm/beitv2_large_patch16_224.in1k_ft_in1k)",
+  "license": "Code: Apache-2.0 (timm, https://github.com/huggingface/pytorch-image-models/blob/main/LICENSE); weights: Apache-2.0 (https://huggingface.co/timm/beitv2_large_patch16_224.in1k_ft_in1k)",
+  "note": {
+   "ja": "BEiT v2（2022 年）の大きい版。画像の一部を隠して当てる学習で前学習した ViT で、224 px のまま精度が高い。特徴は 1 つの解像度だけ。",
+   "en": "The large BEiT v2 (2022), a ViT pretrained by predicting hidden parts of images: accurate at 224 px. Its features come at one resolution only."
+  }
+ },
+ {
+  "name": "eva02_small_patch14_336.mim_in22k_ft_in1k",
+  "library": "timm",
+  "uses": {
+   "classification": "classifier",
+   "detection": "backbone",
+   "segmentation": "backbone",
+   "features": "encoder"
+  },
+  "params_m": 22.13,
+  "score": 85.77,
+  "score_of": "imagenet_top1",
+  "px": 336,
+  "source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/main/results/results-imagenet.csv#L189 (ImageNet-1K validation Top-1 at 336 px; weights: https://huggingface.co/timm/eva02_small_patch14_336.mim_in22k_ft_in1k)",
+  "license": "Code: Apache-2.0 (timm, https://github.com/huggingface/pytorch-image-models/blob/main/LICENSE); weights: MIT (https://huggingface.co/timm/eva02_small_patch14_336.mim_in22k_ft_in1k)",
+  "note": {
+   "ja": "EVA-02（2024 年）の小さい版。棚の tiny と同じ系統で、大きさの割に精度がとても高い。",
+   "en": "The small EVA-02 (2024), the same family as the tiny one on the shelf: very accurate for its size."
+  }
+ },
+ {
+  "name": "eva02_base_patch14_448.mim_in22k_ft_in22k_in1k",
+  "library": "timm",
+  "uses": {
+   "classification": "classifier",
+   "detection": "backbone",
+   "segmentation": "backbone",
+   "features": "encoder"
+  },
+  "params_m": 87.12,
+  "score": 88.678,
+  "score_of": "imagenet_top1",
+  "px": 448,
+  "source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/main/results/results-imagenet.csv#L15 (ImageNet-1K validation Top-1 at 448 px; weights: https://huggingface.co/timm/eva02_base_patch14_448.mim_in22k_ft_in22k_in1k)",
+  "license": "Code: Apache-2.0 (timm, https://github.com/huggingface/pytorch-image-models/blob/main/LICENSE); weights: MIT (https://huggingface.co/timm/eva02_base_patch14_448.mim_in22k_ft_in22k_in1k)",
+  "note": {
+   "ja": "EVA-02 の基本の版。精度がとても高いが、448 px の入力なので重い。",
+   "en": "The base EVA-02: very accurate, but heavy with a 448 px input."
+  }
+ },
+ {
+  "name": "efficientvit_b2.r224_in1k",
+  "library": "timm",
+  "uses": {
+   "classification": "classifier",
+   "detection": "backbone",
+   "segmentation": "backbone",
+   "features": "encoder"
+  },
+  "params_m": 24.33,
+  "score": 82.162,
+  "score_of": "imagenet_top1",
+  "px": 224,
+  "source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/main/results/results-imagenet.csv#L737 (ImageNet-1K validation Top-1 at 224 px; weights: https://huggingface.co/timm/efficientvit_b2.r224_in1k)",
+  "license": "Code: Apache-2.0 (timm, https://github.com/huggingface/pytorch-image-models/blob/main/LICENSE); weights: Apache-2.0 (https://huggingface.co/timm/efficientvit_b2.r224_in1k)",
+  "note": {
+   "ja": "EfficientViT（MIT、2023 年）の中くらいの版。計算の軽い注意で大きな画像を扱いやすく、段ごとの特徴を出す。",
+   "en": "The medium EfficientViT (MIT, 2023): attention made cheap enough for large images, with features at several resolutions."
+  }
+ },
+ {
+  "name": "fasterrcnn_mobilenet_v3_large_fpn",
+  "library": "torchvision",
+  "params_m": 19.4,
+  "score": 32.8,
+  "score_of": "coco_box_ap",
+  "px": 800,
+  "weights": "COCO_V1",
+  "source": "torchvision FasterRCNN_MobileNet_V3_Large_FPN_Weights.COCO_V1",
+  "license": "BSD-3-Clause (torchvision; its pretrained weights carry the terms of their training data, ImageNet or COCO: https://docs.pytorch.org/vision/stable/models.html)",
+  "uses": {
+   "detection": "detector"
+  },
+  "note": {
+   "ja": "MobileNetV3 を backbone にした Faster R-CNN。丸ごとの検出器の中で軽い方だが、精度は棚の検出器でいちばん低い。",
+   "en": "Faster R-CNN on a MobileNetV3 backbone: a lighter whole detector, but the least accurate detector on the shelf."
+  }
+ },
+ {
+  "name": "rtdetr_v2_r18vd",
+  "library": "transformers",
+  "repo": "PekingU/rtdetr_v2_r18vd",
+  "params_m": 20.0,
+  "score": 48.1,
+  "score_of": "coco_box_ap",
+  "px": 640,
+  "source": "https://huggingface.co/PekingU/rtdetr_v2_r18vd (RT-DETRv2-S)",
+  "license": "Apache-2.0 (its model card on Hugging Face)",
+  "uses": {
+   "detection": "detector"
+  },
+  "class_name": "RTDetrV2ForObjectDetection",
+  "note": {
+   "ja": "Transformer で枠を直接出す検出器（RT-DETRv2、ResNet-18 の backbone）。重なった枠を間引く後処理が要らず、大きさの割に精度が高い。",
+   "en": "A detector that gives its boxes directly with a transformer (RT-DETRv2 on ResNet-18): no pruning of overlapping boxes afterwards, and accurate for its size."
+  }
+ },
+ {
+  "name": "rtdetr_v2_r50vd",
+  "library": "transformers",
+  "repo": "PekingU/rtdetr_v2_r50vd",
+  "params_m": 42.0,
+  "score": 53.4,
+  "score_of": "coco_box_ap",
+  "px": 640,
+  "source": "https://huggingface.co/PekingU/rtdetr_v2_r50vd (RT-DETRv2-L)",
+  "license": "Apache-2.0 (its model card on Hugging Face)",
+  "uses": {
+   "detection": "detector"
+  },
+  "class_name": "RTDetrV2ForObjectDetection",
+  "note": {
+   "ja": "RT-DETRv2 の ResNet-50 の backbone の版。r18vd より精度が高く、重い。",
+   "en": "RT-DETRv2 on ResNet-50: more accurate than r18vd, and heavier."
+  }
+ },
+ {
+  "name": "rtdetr_v2_r101vd",
+  "library": "transformers",
+  "repo": "PekingU/rtdetr_v2_r101vd",
+  "class_name": "RTDetrV2ForObjectDetection",
+  "uses": {
+   "detection": "detector"
+  },
+  "params_m": 76.8,
+  "score": 54.3,
+  "score_of": "coco_box_ap",
+  "px": 640,
+  "source": "https://github.com/lyuwenyu/RT-DETR/tree/main/rtdetrv2_pytorch (RT-DETRv2 · Models of bilinear sampling, 640x640) | https://huggingface.co/PekingU/rtdetr_v2_r101vd",
+  "license": "Apache-2.0 code (https://github.com/huggingface/transformers/blob/v5.24.1/LICENSE, https://github.com/lyuwenyu/RT-DETR/blob/main/LICENSE); Apache-2.0 weights (https://huggingface.co/PekingU/rtdetr_v2_r101vd)",
+  "note": {
+   "ja": "RT-DETRv2 の ResNet-101 の版で、この系統の最大。r50vd より精度が少し高く、重い。",
+   "en": "RT-DETRv2 on ResNet-101, the largest of the family: a little more accurate than r50vd, and heavier."
+  }
+ },
+ {
+  "name": "dfine_nano_coco",
+  "library": "transformers",
+  "repo": "ustc-community/dfine-nano-coco",
+  "class_name": "DFineForObjectDetection",
+  "uses": {
+   "detection": "detector"
+  },
+  "params_m": 3.8,
+  "score": 42.8,
+  "score_of": "coco_box_ap",
+  "px": 640,
+  "source": "https://github.com/Peterande/D-FINE#coco (D-FINE Model Zoo · COCO, 640x640) | https://huggingface.co/ustc-community/dfine-nano-coco",
+  "license": "Apache-2.0 code (https://github.com/huggingface/transformers/blob/v5.24.1/LICENSE, https://github.com/Peterande/D-FINE/blob/master/LICENSE); Apache-2.0 weights (https://huggingface.co/ustc-community/dfine-nano-coco)",
+  "note": {
+   "ja": "D-FINE（2024 年）の最小の版。枠の位置を少しずつ詰めて出す DETR 系の検出器で、とても軽い。",
+   "en": "The nano D-FINE (2024), a DETR-type detector that refines its boxes step by step: very light."
+  }
+ },
+ {
+  "name": "dfine_small_coco",
+  "library": "transformers",
+  "repo": "ustc-community/dfine-small-coco",
+  "class_name": "DFineForObjectDetection",
+  "uses": {
+   "detection": "detector"
+  },
+  "params_m": 10.4,
+  "score": 48.5,
+  "score_of": "coco_box_ap",
+  "px": 640,
+  "source": "https://github.com/Peterande/D-FINE#coco (D-FINE Model Zoo · COCO, 640x640) | https://huggingface.co/ustc-community/dfine-small-coco",
+  "license": "Apache-2.0 code (https://github.com/huggingface/transformers/blob/v5.24.1/LICENSE, https://github.com/Peterande/D-FINE/blob/master/LICENSE); Apache-2.0 weights (https://huggingface.co/ustc-community/dfine-small-coco)",
+  "note": {
+   "ja": "D-FINE の小さい版。棚の RT-DETRv2 r18vd と同じくらいの精度で、大きさは半分。",
+   "en": "The small D-FINE: as accurate as RT-DETRv2 r18vd on the shelf at half its size."
+  }
+ },
+ {
+  "name": "dfine_medium_coco",
+  "library": "transformers",
+  "repo": "ustc-community/dfine-medium-coco",
+  "class_name": "DFineForObjectDetection",
+  "uses": {
+   "detection": "detector"
+  },
+  "params_m": 19.6,
+  "score": 52.3,
+  "score_of": "coco_box_ap",
+  "px": 640,
+  "source": "https://github.com/Peterande/D-FINE#coco (D-FINE Model Zoo · COCO, 640x640) | https://huggingface.co/ustc-community/dfine-medium-coco",
+  "license": "Apache-2.0 code (https://github.com/huggingface/transformers/blob/v5.24.1/LICENSE, https://github.com/Peterande/D-FINE/blob/master/LICENSE); Apache-2.0 weights (https://huggingface.co/ustc-community/dfine-medium-coco)",
+  "note": {
+   "ja": "D-FINE の中くらいの版。20M ほどの大きさで、棚の RT-DETRv2 r50vd に近い精度。",
+   "en": "The medium D-FINE: about 20M parameters, close to RT-DETRv2 r50vd on the shelf in accuracy."
+  }
+ },
+ {
+  "name": "dfine_large_coco",
+  "library": "transformers",
+  "repo": "ustc-community/dfine-large-coco",
+  "class_name": "DFineForObjectDetection",
+  "uses": {
+   "detection": "detector"
+  },
+  "params_m": 31.4,
+  "score": 54.0,
+  "score_of": "coco_box_ap",
+  "px": 640,
+  "source": "https://github.com/Peterande/D-FINE#coco (D-FINE Model Zoo · COCO, 640x640) | https://huggingface.co/ustc-community/dfine-large-coco",
+  "license": "Apache-2.0 code (https://github.com/huggingface/transformers/blob/v5.24.1/LICENSE, https://github.com/Peterande/D-FINE/blob/master/LICENSE); Apache-2.0 weights (https://huggingface.co/ustc-community/dfine-large-coco)",
+  "note": {
+   "ja": "D-FINE の大きい版。棚の RT-DETRv2 r50vd より軽く、精度は上。",
+   "en": "The large D-FINE: lighter than RT-DETRv2 r50vd on the shelf, and more accurate."
+  }
+ },
+ {
+  "name": "dfine_xlarge_coco",
+  "library": "transformers",
+  "repo": "ustc-community/dfine-xlarge-coco",
+  "class_name": "DFineForObjectDetection",
+  "uses": {
+   "detection": "detector"
+  },
+  "params_m": 62.9,
+  "score": 55.8,
+  "score_of": "coco_box_ap",
+  "px": 640,
+  "source": "https://github.com/Peterande/D-FINE#coco (D-FINE Model Zoo · COCO, 640x640) | https://huggingface.co/ustc-community/dfine-xlarge-coco",
+  "license": "Apache-2.0 code (https://github.com/huggingface/transformers/blob/v5.24.1/LICENSE, https://github.com/Peterande/D-FINE/blob/master/LICENSE); Apache-2.0 weights (https://huggingface.co/ustc-community/dfine-xlarge-coco)",
+  "note": {
+   "ja": "D-FINE の最大の版。COCO だけで学習した重みで精度が高いが、この系統で最も重い。",
+   "en": "The largest D-FINE, learnt on COCO alone: highly accurate, and the heaviest of the family."
+  }
+ },
+ {
+  "name": "rf_detr_nano",
+  "library": "transformers",
+  "repo": "Roboflow/rf-detr-nano",
+  "class_name": "RfDetrForObjectDetection",
+  "uses": {
+   "detection": "detector"
+  },
+  "params_m": 30.5,
+  "score": 48.4,
+  "score_of": "coco_box_ap",
+  "px": 384,
+  "source": "https://github.com/roboflow/rf-detr/blob/develop/docs/learn/benchmarks.md (RF-DETR Benchmarks · Object Detection, 384x384) | https://huggingface.co/Roboflow/rf-detr-nano",
+  "license": "Apache-2.0 code (https://github.com/huggingface/transformers/blob/v5.24.1/LICENSE, https://github.com/roboflow/rf-detr/blob/develop/LICENSE); Apache-2.0 weights (https://huggingface.co/Roboflow/rf-detr-nano)",
+  "note": {
+   "ja": "RF-DETR（Roboflow、2025 年）の最小の版。DINOv2 を backbone に使う DETR 系の検出器で、384 px の小さい入力で速い。",
+   "en": "The nano RF-DETR (Roboflow, 2025), a DETR-type detector on a DINOv2 backbone: fast with a small 384 px input."
+  }
+ },
+ {
+  "name": "rf_detr_small",
+  "library": "transformers",
+  "repo": "Roboflow/rf-detr-small",
+  "class_name": "RfDetrForObjectDetection",
+  "uses": {
+   "detection": "detector"
+  },
+  "params_m": 32.1,
+  "score": 53.0,
+  "score_of": "coco_box_ap",
+  "px": 512,
+  "source": "https://github.com/roboflow/rf-detr/blob/develop/docs/learn/benchmarks.md (RF-DETR Benchmarks · Object Detection, 512x512) | https://huggingface.co/Roboflow/rf-detr-small",
+  "license": "Apache-2.0 code (https://github.com/huggingface/transformers/blob/v5.24.1/LICENSE, https://github.com/roboflow/rf-detr/blob/develop/LICENSE); Apache-2.0 weights (https://huggingface.co/Roboflow/rf-detr-small)",
+  "note": {
+   "ja": "RF-DETR の小さい版。512 px の入力で、速さと精度の釣り合いが良い。",
+   "en": "The small RF-DETR: a good balance of speed and accuracy at 512 px."
+  }
+ },
+ {
+  "name": "rf_detr_large",
+  "library": "transformers",
+  "repo": "Roboflow/rf-detr-large",
+  "class_name": "RfDetrForObjectDetection",
+  "uses": {
+   "detection": "detector"
+  },
+  "params_m": 33.9,
+  "score": 56.5,
+  "score_of": "coco_box_ap",
+  "px": 704,
+  "source": "https://github.com/roboflow/rf-detr/blob/develop/docs/learn/benchmarks.md (RF-DETR Benchmarks · Object Detection, 704x704) | https://huggingface.co/Roboflow/rf-detr-large",
+  "license": "Apache-2.0 code (https://github.com/huggingface/transformers/blob/v5.24.1/LICENSE, https://github.com/roboflow/rf-detr/blob/develop/LICENSE); Apache-2.0 weights (https://huggingface.co/Roboflow/rf-detr-large)",
+  "note": {
+   "ja": "RF-DETR の大きい版。精度が高いが、704 px の入力なので学習は重い。",
+   "en": "The large RF-DETR: highly accurate, but its 704 px input makes training heavy."
+  }
+ },
+ {
+  "name": "maskrcnn_resnet50_fpn_v2",
+  "library": "torchvision",
+  "params_m": 46.4,
+  "score": 41.8,
+  "score_of": "coco_mask_ap",
+  "px": 800,
+  "weights": "COCO_V1",
+  "source": "torchvision MaskRCNN_ResNet50_FPN_V2_Weights.COCO_V1 (box AP 47.4)",
+  "license": "BSD-3-Clause (torchvision; its pretrained weights carry the terms of their training data, ImageNet or COCO: https://docs.pytorch.org/vision/stable/models.html)",
+  "uses": {
+   "segmentation": "segmenter"
+  },
+  "note": {
+   "ja": "物ごとの領域の定番（Mask R-CNN の改良版 v2）。枠を出してから、枠の中に領域を描く。丸ごと使えば、少ないデータでも強い。",
+   "en": "The standard for regions of objects (Mask R-CNN, the improved v2): it finds boxes, then draws each one's region. Used whole, it is strong with little data."
+  }
+ },
+ {
+  "name": "rf_detr_seg_nano",
+  "library": "transformers",
+  "repo": "Roboflow/rf-detr-seg-nano",
+  "class_name": "RfDetrForInstanceSegmentation",
+  "uses": {
+   "segmentation": "segmenter"
+  },
+  "params_m": 33.6,
+  "score": 40.3,
+  "score_of": "coco_mask_ap",
+  "px": 312,
+  "source": "https://huggingface.co/Roboflow/rf-detr-seg-nano/tree/main; Roboflow Benchmarks, Segmentation (COCO val2017, TensorRT FP16; deployment parameter count): https://github.com/roboflow/rf-detr/blob/develop/docs/learn/benchmarks.md#segmentation",
+  "license": "Apache-2.0: code (Transformers) https://github.com/huggingface/transformers/blob/v5.24.1/LICENSE; weights https://huggingface.co/Roboflow/rf-detr-seg-nano/tree/main",
+  "note": {
+   "ja": "RF-DETR-Seg（Roboflow、2025 年）の最小の版。物ごとの枠と領域を一度に出し、312 px の入力で速い。",
+   "en": "The nano RF-DETR-Seg (Roboflow, 2025): boxes and regions of objects at once, fast at 312 px."
+  }
+ },
+ {
+  "name": "rf_detr_seg_medium",
+  "library": "transformers",
+  "repo": "Roboflow/rf-detr-seg-medium",
+  "class_name": "RfDetrForInstanceSegmentation",
+  "uses": {
+   "segmentation": "segmenter"
+  },
+  "params_m": 35.7,
+  "score": 45.3,
+  "score_of": "coco_mask_ap",
+  "px": 432,
+  "source": "https://huggingface.co/Roboflow/rf-detr-seg-medium/tree/main; Roboflow Benchmarks, Segmentation (COCO val2017, TensorRT FP16; deployment parameter count): https://github.com/roboflow/rf-detr/blob/develop/docs/learn/benchmarks.md#segmentation",
+  "license": "Apache-2.0: code (Transformers) https://github.com/huggingface/transformers/blob/v5.24.1/LICENSE; weights https://huggingface.co/Roboflow/rf-detr-seg-medium/tree/main",
+  "note": {
+   "ja": "RF-DETR-Seg の中くらいの版。432 px の入力で、棚の Mask R-CNN v2 より精度が高く、軽い。",
+   "en": "The medium RF-DETR-Seg: at 432 px, more accurate and lighter than Mask R-CNN v2 on the shelf."
+  }
+ },
+ {
+  "name": "rf_detr_seg_large",
+  "library": "transformers",
+  "repo": "Roboflow/rf-detr-seg-large",
+  "class_name": "RfDetrForInstanceSegmentation",
+  "uses": {
+   "segmentation": "segmenter"
+  },
+  "params_m": 36.2,
+  "score": 47.1,
+  "score_of": "coco_mask_ap",
+  "px": 504,
+  "source": "https://huggingface.co/Roboflow/rf-detr-seg-large/tree/main; Roboflow Benchmarks, Segmentation (COCO val2017, TensorRT FP16; deployment parameter count): https://github.com/roboflow/rf-detr/blob/develop/docs/learn/benchmarks.md#segmentation",
+  "license": "Apache-2.0: code (Transformers) https://github.com/huggingface/transformers/blob/v5.24.1/LICENSE; weights https://huggingface.co/Roboflow/rf-detr-seg-large/tree/main",
+  "note": {
+   "ja": "RF-DETR-Seg の大きい版。504 px の入力で、精度をもう一段上げたい時に。",
+   "en": "The large RF-DETR-Seg: at 504 px, for a step more accuracy."
+  }
+ },
+ {
+  "name": "rf_detr_seg_xxlarge",
+  "library": "transformers",
+  "repo": "Roboflow/rf-detr-seg-xxlarge",
+  "class_name": "RfDetrForInstanceSegmentation",
+  "uses": {
+   "segmentation": "segmenter"
+  },
+  "params_m": 38.6,
+  "score": 49.9,
+  "score_of": "coco_mask_ap",
+  "px": 768,
+  "source": "https://huggingface.co/Roboflow/rf-detr-seg-xxlarge/tree/main; Roboflow Benchmarks, Segmentation (COCO val2017, TensorRT FP16; deployment parameter count): https://github.com/roboflow/rf-detr/blob/develop/docs/learn/benchmarks.md#segmentation",
+  "license": "Apache-2.0: code (Transformers) https://github.com/huggingface/transformers/blob/v5.24.1/LICENSE; weights https://huggingface.co/Roboflow/rf-detr-seg-xxlarge/tree/main",
+  "note": {
+   "ja": "RF-DETR-Seg の最大の版。精度が高いが、768 px の入力なので学習は重い。",
+   "en": "The largest RF-DETR-Seg: highly accurate, but its 768 px input makes training heavy."
+  }
+ },
+ {
+  "name": "eomt_large_640_coco_instance",
+  "library": "transformers",
+  "repo": "tue-mps/coco_instance_eomt_large_640",
+  "class_name": "EomtForUniversalSegmentation",
+  "uses": {
+   "segmentation": "segmenter"
+  },
+  "params_m": 316.6,
+  "score": 45.2,
+  "score_of": "coco_mask_ap",
+  "px": 640,
+  "source": "https://github.com/tue-mps/eomt/blob/master/model_zoo/dinov2.md#instance-segmentation (COCO val2017, pycocotools); parameter count from the released config in Transformers 5.24.1: https://huggingface.co/tue-mps/coco_instance_eomt_large_640/blob/main/config.json",
+  "license": "Apache-2.0: code (Transformers) https://github.com/huggingface/transformers/blob/v5.24.1/LICENSE; MIT: upstream code https://github.com/tue-mps/eomt/blob/master/LICENSE and weights https://huggingface.co/tue-mps/coco_instance_eomt_large_640",
+  "note": {
+   "ja": "EoMT（2025 年）。DINOv2 の大きい ViT の中に物ごとの問い合わせを足して領域を出し、別の decoder を持たない。大きく重いので、まず ViT を凍結して試す。",
+   "en": "EoMT (2025): a large DINOv2 ViT with object queries added inside it gives the regions, with no separate decoder. Large and heavy: start with the ViT frozen."
+  }
+ },
+ {
+  "name": "sam3",
+  "library": "transformers",
+  "repo": "facebook/sam3",
+  "class_name": "Sam3Model",
+  "uses": {
+   "segmentation": "segmenter",
+   "detection": "detector"
+  },
+  "params_m": 840.4,
+  "score": 48.5,
+  "score_of": "lvis_mask_ap_zero_shot",
+  "px": 1008,
+  "source": "https://huggingface.co/facebook/sam3; SAM 3 paper, Table 1 (instance segmentation, LVIS AP; zero-shot, one noun phrase a prompt): https://arxiv.org/abs/2511.16719",
+  "license": "Apache-2.0: code (Transformers) https://github.com/huggingface/transformers/blob/v5.24.1/LICENSE; SAM License (commercial use allowed; give a copy of it with the weights, follow trade controls): weights https://huggingface.co/facebook/sam3/blob/main/LICENSE",
+  "note": {
+   "ja": "SAM 3（Meta、2025 年 11 月）。クラスの名前を言葉で渡すと、その物を全部、領域と枠で出す。学習させずにそのまま使える（COCO の枠は言葉だけで AP 56.4、論文の表 1）。transformers に学習の損失は無く、学習させるならプログラムが書く。重みは 3.4 GB。",
+   "en": "SAM 3 (Meta, November 2025): given a class name as text, it finds every such object with its region and box. Usable as it is, untrained (COCO box AP 56.4 from the text alone, the paper's Table 1). Transformers gives it no training loss: to train it, the program writes one. Its weights are 3.4 GB."
+  }
+ },
+ {
+  "name": "resnet50",
+  "library": "torchvision",
+  "params_m": 25.6,
+  "score": 80.858,
+  "score_of": "imagenet_top1",
+  "px": 224,
+  "weights": "IMAGENET1K_V2",
+  "source": "torchvision ResNet50_Weights.IMAGENET1K_V2",
+  "license": "BSD-3-Clause (torchvision; its pretrained weights carry the terms of their training data, ImageNet or COCO: https://docs.pytorch.org/vision/stable/models.html)",
+  "uses": {
+   "classification": "classifier",
+   "detection": "backbone",
+   "segmentation": "backbone",
+   "features": "encoder"
+  },
+  "note": {
+   "ja": "ResNet の 50 層の版。検出や領域の backbone として最も広く使われてきた定番。改良した学習の重み（V2）を使う。",
+   "en": "The 50-layer ResNet, the most widely used backbone for boxes and regions, here with its improved V2 weights."
+  }
+ },
+ {
+  "name": "resnet152",
+  "library": "torchvision",
+  "params_m": 60.2,
+  "score": 82.284,
+  "score_of": "imagenet_top1",
+  "px": 224,
+  "weights": "IMAGENET1K_V2",
+  "source": "torchvision ResNet152_Weights.IMAGENET1K_V2",
+  "license": "BSD-3-Clause (torchvision; its pretrained weights carry the terms of their training data, ImageNet or COCO: https://docs.pytorch.org/vision/stable/models.html)",
+  "uses": {
+   "classification": "classifier",
+   "detection": "backbone",
+   "segmentation": "backbone",
+   "features": "encoder"
+  },
+  "note": {
+   "ja": "ResNet の 152 層の版。resnet50 より深く精度が高いが、重い。改良した学習の重み（V2）を使う。",
+   "en": "The 152-layer ResNet: deeper and more accurate than resnet50 but heavier, with its improved V2 weights."
+  }
+ },
+ {
+  "name": "convnext_tiny",
+  "library": "torchvision",
+  "params_m": 28.6,
+  "score": 82.52,
+  "score_of": "imagenet_top1",
+  "px": 224,
+  "weights": "IMAGENET1K_V1",
+  "source": "torchvision ConvNeXt_Tiny_Weights.IMAGENET1K_V1",
+  "license": "BSD-3-Clause (torchvision; its pretrained weights carry the terms of their training data, ImageNet or COCO: https://docs.pytorch.org/vision/stable/models.html)",
+  "uses": {
+   "classification": "classifier",
+   "detection": "backbone",
+   "segmentation": "backbone",
+   "features": "encoder"
+  },
+  "note": {
+   "ja": "Transformer の工夫を取り入れた畳み込みのモデル（ConvNeXt、2022 年）の小さい版。resnet50 と同じくらいの大きさで、精度が高い。",
+   "en": "The tiny ConvNeXt (2022), a convolutional network built with ideas from transformers; more accurate than resnet50 at a similar size."
+  }
+ },
+ {
+  "name": "efficientnet_v2_s",
+  "library": "torchvision",
+  "params_m": 21.5,
+  "score": 84.228,
+  "score_of": "imagenet_top1",
+  "px": 384,
+  "weights": "IMAGENET1K_V1",
+  "source": "torchvision EfficientNet_V2_S_Weights.IMAGENET1K_V1",
+  "license": "BSD-3-Clause (torchvision; its pretrained weights carry the terms of their training data, ImageNet or COCO: https://docs.pytorch.org/vision/stable/models.html)",
+  "uses": {
+   "classification": "classifier",
+   "detection": "backbone",
+   "segmentation": "backbone",
+   "features": "encoder"
+  },
+  "note": {
+   "ja": "EfficientNetV2 の小さい版。棚の分類器で ImageNet の精度がいちばん高い。入力 384px で学習してある。",
+   "en": "The small EfficientNetV2, the most accurate classifier on the shelf on ImageNet, trained at 384px."
+  }
+ },
+ {
+  "name": "vit_b_16",
+  "library": "torchvision",
+  "params_m": 86.6,
+  "score": 81.072,
+  "score_of": "imagenet_top1",
+  "px": 224,
+  "weights": "IMAGENET1K_V1",
+  "source": "torchvision ViT_B_16_Weights.IMAGENET1K_V1",
+  "license": "BSD-3-Clause (torchvision; its pretrained weights carry the terms of their training data, ImageNet or COCO: https://docs.pytorch.org/vision/stable/models.html)",
+  "uses": {
+   "classification": "classifier",
+   "detection": "backbone",
+   "segmentation": "backbone",
+   "features": "encoder"
+  },
+  "note": {
+   "ja": "Vision Transformer の基本の版（ViT-B/16）。特徴が 1 つの解像度でしか出ないので、検出や領域の backbone にするには工夫が要る。",
+   "en": "The base Vision Transformer (ViT-B/16). Its features come at one resolution only, so as a backbone for boxes or regions it needs extra work."
+  }
+ },
+ {
+  "name": "vit_l_16",
+  "library": "torchvision",
+  "params_m": 304.3,
+  "score": 79.662,
+  "score_of": "imagenet_top1",
+  "px": 224,
+  "weights": "IMAGENET1K_V1",
+  "source": "torchvision ViT_L_16_Weights.IMAGENET1K_V1",
+  "license": "BSD-3-Clause (torchvision; its pretrained weights carry the terms of their training data, ImageNet or COCO: https://docs.pytorch.org/vision/stable/models.html)",
+  "uses": {
+   "classification": "classifier",
+   "detection": "backbone",
+   "segmentation": "backbone",
+   "features": "encoder"
+  },
+  "note": {
+   "ja": "Vision Transformer の大きい版（ViT-L/16）。ImageNet だけで学習した重みなので、同じ大きさの timm の物（BEiT v2・EVA-02）より精度は低い。",
+   "en": "The large Vision Transformer (ViT-L/16). Its weights were learnt on ImageNet alone, so it is less accurate than timm's models of its size (BEiT v2, EVA-02)."
+  }
+ },
+ {
+  "name": "fasterrcnn_resnet50_fpn_v2",
+  "library": "torchvision",
+  "params_m": 43.7,
+  "score": 46.7,
+  "score_of": "coco_box_ap",
+  "px": 800,
+  "weights": "COCO_V1",
+  "source": "torchvision FasterRCNN_ResNet50_FPN_V2_Weights.COCO_V1",
+  "license": "BSD-3-Clause (torchvision; its pretrained weights carry the terms of their training data, ImageNet or COCO: https://docs.pytorch.org/vision/stable/models.html)",
+  "uses": {
+   "detection": "detector"
+  },
+  "note": {
+   "ja": "2 段で検出する定番（Faster R-CNN の改良版 v2、ResNet-50 の backbone）。候補の枠を出してから確かめる。精度は高め。",
+   "en": "The standard two-stage detector (Faster R-CNN, the improved v2, on ResNet-50): it proposes boxes, then checks them. Fairly accurate."
+  }
+ },
+ {
+  "name": "retinanet_resnet50_fpn_v2",
+  "library": "torchvision",
+  "params_m": 38.2,
+  "score": 41.5,
+  "score_of": "coco_box_ap",
+  "px": 800,
+  "weights": "COCO_V1",
+  "source": "torchvision RetinaNet_ResNet50_FPN_V2_Weights.COCO_V1",
+  "license": "BSD-3-Clause (torchvision; its pretrained weights carry the terms of their training data, ImageNet or COCO: https://docs.pytorch.org/vision/stable/models.html)",
+  "uses": {
+   "detection": "detector"
+  },
+  "note": {
+   "ja": "1 段で検出する定番（RetinaNet）。画像の大半が背景でも学べる損失（focal loss）を使う。Faster R-CNN より少し精度が低い。",
+   "en": "The standard one-stage detector (RetinaNet), whose focal loss learns although most of an image is background; a little less accurate than Faster R-CNN."
+  }
+ },
+ {
+  "name": "fcos_resnet50_fpn",
+  "library": "torchvision",
+  "params_m": 32.3,
+  "score": 39.2,
+  "score_of": "coco_box_ap",
+  "px": 800,
+  "weights": "COCO_V1",
+  "source": "torchvision FCOS_ResNet50_FPN_Weights.COCO_V1",
+  "license": "BSD-3-Clause (torchvision; its pretrained weights carry the terms of their training data, ImageNet or COCO: https://docs.pytorch.org/vision/stable/models.html)",
+  "uses": {
+   "detection": "detector"
+  },
+  "note": {
+   "ja": "前もって決めた枠（アンカー）を使わない 1 段の検出器（FCOS）。決める設定が少なく済む。棚の ResNet-50 の検出器で精度はいちばん低い。",
+   "en": "A one-stage detector with no preset boxes (anchors) (FCOS), so fewer settings to tune; the least accurate ResNet-50 detector on the shelf."
+  }
+ },
+ {
+  "name": "detr_resnet50",
+  "library": "transformers",
+  "repo": "facebook/detr-resnet-50",
+  "class_name": "DetrForObjectDetection",
+  "uses": {
+   "detection": "detector"
+  },
+  "params_m": 41.6,
+  "score": 42.0,
+  "score_of": "coco_box_ap",
+  "px": 800,
+  "source": "https://huggingface.co/facebook/detr-resnet-50; https://github.com/facebookresearch/detr#model-zoo",
+  "license": "Code Apache-2.0 https://github.com/huggingface/transformers/blob/main/LICENSE; weights Apache-2.0 https://huggingface.co/facebook/detr-resnet-50",
+  "note": {
+   "ja": "DETR（2020 年）の基本の版。Transformer で枠を直接出す検出器の元祖。学習に時間がかかり、精度は新しい物より低い。比べの基準に。",
+   "en": "The original DETR (2020), the first detector to give boxes straight from a transformer: slow to train and less accurate than newer ones; a baseline."
+  }
+ },
+ {
+  "name": "deformable_detr_r50",
+  "library": "transformers",
+  "repo": "SenseTime/deformable-detr",
+  "class_name": "DeformableDetrForObjectDetection",
+  "uses": {
+   "detection": "detector"
+  },
+  "params_m": 40.2,
+  "score": 44.5,
+  "score_of": "coco_box_ap",
+  "px": 800,
+  "source": "https://huggingface.co/SenseTime/deformable-detr; https://github.com/fundamentalvision/Deformable-DETR#main-results",
+  "license": "Code Apache-2.0 https://github.com/huggingface/transformers/blob/main/LICENSE; weights Apache-2.0 https://huggingface.co/SenseTime/deformable-detr",
+  "note": {
+   "ja": "Deformable DETR（2021 年）。注意を見る点を絞って DETR の学習を速くし、小さい物に強くした版。",
+   "en": "Deformable DETR (2021): attention on a few sampled points makes DETR train faster and see small objects better."
+  }
+ },
+ {
+  "name": "vit_small_patch14_dinov2.lvd142m",
+  "library": "timm",
+  "params_m": 22.1,
+  "score": 81.1,
+  "score_of": "imagenet_linear",
+  "px": 224,
+  "source": "https://huggingface.co/timm/vit_small_patch14_dinov2.lvd142m; the number: DINOv2 paper, ViT-S/14 (https://arxiv.org/abs/2304.07193)",
+  "license": "Apache-2.0: code (timm) https://github.com/huggingface/pytorch-image-models/blob/main/LICENSE; weights https://huggingface.co/timm/vit_small_patch14_dinov2.lvd142m (Meta's own facebook/dinov2-small: Apache-2.0)",
+  "uses": {
+   "features": "encoder"
+  },
+  "note": {
+   "ja": "DINOv2（2023 年、Meta）の小さい版。ラベル無しの自己蒸留で 1 億 4 千万枚から学んだ ViT で、凍結したままの特徴量が強い（kNN 79.0 %）。ラベル無しで鍛えたモデルを比べる基準に。既定の入力は 518 px で、img_size=224 で作ると位置の埋め込みが補間される。",
+   "en": "The small DINOv2 (2023, Meta): a ViT learnt by self-distillation without labels on 142M images, strong as frozen features (kNN 79.0%). The baseline for models learnt without labels. Its default input is 518 px; made with img_size=224 its position embedding is interpolated."
+  }
+ },
+ {
+  "name": "vit_base_patch14_dinov2.lvd142m",
+  "library": "timm",
+  "params_m": 86.6,
+  "score": 84.5,
+  "score_of": "imagenet_linear",
+  "px": 224,
+  "source": "https://huggingface.co/timm/vit_base_patch14_dinov2.lvd142m; the number: DINOv2 README, ViT-B/14 distilled, ImageNet linear (https://github.com/facebookresearch/dinov2)",
+  "license": "Apache-2.0: code (timm) https://github.com/huggingface/pytorch-image-models/blob/main/LICENSE; weights https://huggingface.co/timm/vit_base_patch14_dinov2.lvd142m (Meta's own facebook/dinov2-base: Apache-2.0)",
+  "uses": {
+   "features": "encoder"
+  },
+  "note": {
+   "ja": "DINOv2（2023 年、Meta）の中くらいの版。Small より凍結した特徴量が強く（kNN 82.1 %）、GPU があれば全部を学習し直しても軽い。精度と重さの間を取る時に。既定の入力は 518 px で、img_size=224 で作ると位置の埋め込みが補間される。",
+   "en": "The base DINOv2 (2023, Meta): stronger frozen features than the small one (kNN 82.1%), and light to fine-tune whole on a GPU. Between accuracy and weight. Its default input is 518 px; made with img_size=224 its position embedding is interpolated."
+  }
+ },
+ {
+  "name": "vit_large_patch14_dinov2.lvd142m",
+  "library": "timm",
+  "params_m": 304.4,
+  "score": 86.3,
+  "score_of": "imagenet_linear",
+  "px": 224,
+  "source": "https://huggingface.co/timm/vit_large_patch14_dinov2.lvd142m; the number: DINOv2 README, ViT-L/14 distilled, ImageNet linear (https://github.com/facebookresearch/dinov2)",
+  "license": "Apache-2.0: code (timm) https://github.com/huggingface/pytorch-image-models/blob/main/LICENSE; weights https://huggingface.co/timm/vit_large_patch14_dinov2.lvd142m (Meta's own facebook/dinov2-large: Apache-2.0)",
+  "uses": {
+   "features": "encoder"
+  },
+  "note": {
+   "ja": "DINOv2（2023 年、Meta）の大きい版。凍結した特徴量で ImageNet の linear が 86 % を超え、精度が要る案件の encoder に。3090（24 GB）なら全部を学習し直せる。CPU では遅すぎるので、GPU の機械で動かす。既定の入力は 518 px。",
+   "en": "The large DINOv2 (2023, Meta): above 86% ImageNet linear with frozen features, the encoder where accuracy matters. A 3090 (24 GB) can fine-tune it whole; too slow on a CPU, so run it on a GPU machine. Its default input is 518 px."
+  }
+ },
+ {
+  "name": "vit_giant_patch14_dinov2.lvd142m",
+  "library": "timm",
+  "params_m": 1136.5,
+  "score": 86.5,
+  "score_of": "imagenet_linear",
+  "px": 224,
+  "source": "https://huggingface.co/timm/vit_giant_patch14_dinov2.lvd142m; the number: DINOv2 README, ViT-g/14, ImageNet linear (https://github.com/facebookresearch/dinov2)",
+  "license": "Apache-2.0: code (timm) https://github.com/huggingface/pytorch-image-models/blob/main/LICENSE; weights https://huggingface.co/timm/vit_giant_patch14_dinov2.lvd142m (Meta's own facebook/dinov2-giant: Apache-2.0)",
+  "uses": {
+   "features": "encoder"
+  },
+  "note": {
+   "ja": "DINOv2（2023 年、Meta）の一番大きい版（11 億）。Large より少しだけ強い。凍結して特徴量を取るなら 3090 に入るが、全部を学習し直すには 24 GB でぎりぎりで、重みも 4.5 GB ある。精度を最後まで詰める時に。",
+   "en": "The giant DINOv2 (2023, Meta; 1.1B): a little stronger than the large one. Frozen, it fits a 3090; fine-tuning it whole is tight in 24 GB, and its weights are 4.5 GB. For the last bit of accuracy."
+  }
+ },
+ {
+  "name": "vit_base_patch16_siglip_224.v2_webli",
+  "library": "timm",
+  "params_m": 92.9,
+  "score": 78.2,
+  "score_of": "imagenet_zero_shot",
+  "px": 224,
+  "source": "https://huggingface.co/timm/vit_base_patch16_siglip_224.v2_webli; the number: SigLIP 2 paper, B/16 at 224 (https://arxiv.org/abs/2502.14786)",
+  "license": "Apache-2.0: code (timm) https://github.com/huggingface/pytorch-image-models/blob/main/LICENSE; weights https://huggingface.co/timm/vit_base_patch16_siglip_224.v2_webli (Google's own google/siglip2-base-patch16-224: Apache-2.0)",
+  "uses": {
+   "features": "encoder"
+  },
+  "note": {
+   "ja": "SigLIP 2（2025 年、Google）の画像の塔。画像と文の対で学び、自己蒸留とマスクの予測も足した ViT。DINOv2 とは別の学び方の特徴量として比べる。入力は 224 px、画素は平均 0.5・標準偏差 0.5 でそろえる。",
+   "en": "SigLIP 2's image tower (2025, Google): a ViT learnt from image-text pairs, with self-distillation and masked prediction added. Features learnt another way than DINOv2's, to compare with. Input 224 px, pixels normalised by mean 0.5 and std 0.5."
+  }
+ },
+ {
+  "name": "vit_large_patch16_siglip_256.v2_webli",
+  "library": "timm",
+  "params_m": 316.0,
+  "score": 82.5,
+  "score_of": "imagenet_zero_shot",
+  "px": 256,
+  "source": "https://huggingface.co/timm/vit_large_patch16_siglip_256.v2_webli; the number: SigLIP 2 paper, L/16 at 256 (https://arxiv.org/abs/2502.14786)",
+  "license": "Apache-2.0: code (timm) https://github.com/huggingface/pytorch-image-models/blob/main/LICENSE; weights https://huggingface.co/timm/vit_large_patch16_siglip_256.v2_webli (Google's own google/siglip2-large-patch16-256: Apache-2.0)",
+  "uses": {
+   "features": "encoder"
+  },
+  "note": {
+   "ja": "SigLIP 2（2025 年、Google）の画像の塔の大きい版。画像と文の対から学んだ意味の特徴量が Base より強い。入力は 256 px、画素は平均 0.5・標準偏差 0.5 でそろえる。GPU の機械で動かす。",
+   "en": "The large image tower of SigLIP 2 (2025, Google): stronger meaning-level features, learnt from image-text pairs, than the base one. Input 256 px, pixels normalised by mean 0.5 and std 0.5. Run it on a GPU machine."
+  }
+ },
+ {
+  "name": "vit_so400m_patch14_siglip_224.v2_webli",
+  "library": "timm",
+  "params_m": 427.7,
+  "score": 83.2,
+  "score_of": "imagenet_zero_shot",
+  "px": 224,
+  "source": "https://huggingface.co/timm/vit_so400m_patch14_siglip_224.v2_webli; the number: SigLIP 2 paper, So/14 at 224 (https://arxiv.org/abs/2502.14786)",
+  "license": "Apache-2.0: code (timm) https://github.com/huggingface/pytorch-image-models/blob/main/LICENSE; weights https://huggingface.co/timm/vit_so400m_patch14_siglip_224.v2_webli (Google's own google/siglip2-so400m-patch14-224: Apache-2.0)",
+  "uses": {
+   "features": "encoder"
+  },
+  "note": {
+   "ja": "SigLIP 2（2025 年、Google）の So400m の画像の塔。形を計算量に合わせて選んだ 4 億の ViT で、224 px の SigLIP 2 では一番強い。入力は 224 px、画素は平均 0.5・標準偏差 0.5。GPU の機械で動かす。",
+   "en": "SigLIP 2's So400m image tower (2025, Google): a 400M ViT whose shape was chosen for its compute, the strongest SigLIP 2 at 224 px. Input 224 px, pixels normalised by mean 0.5 and std 0.5. Run it on a GPU machine."
+  }
+ },
+ {
+  "name": "vit_small_patch16_dinov3.lvd1689m",
+  "library": "timm",
+  "params_m": 21.6,
+  "score": 87.0,
+  "score_of": "imagenet_real_linear",
+  "px": 512,
+  "source": "https://huggingface.co/timm/vit_small_patch16_dinov3.lvd1689m; the number: DINOv3 paper, ViT-S/16, Table 14, IN-ReaL linear, 512 px (patch tokens matched, section 7.1) (https://arxiv.org/abs/2508.10104)",
+  "license": "DINOv3 License (Meta; commercial use allowed with conditions): a copy of the licence goes with the weights or a model made from them when given to others, \"Built with DINOv3\" is shown (Meta's web version), no ITAR or trade-controlled end uses. Weights https://huggingface.co/timm/vit_small_patch16_dinov3.lvd1689m (https://github.com/facebookresearch/dinov3/blob/main/LICENSE.md); code (timm) Apache-2.0",
+  "uses": {
+   "features": "encoder",
+   "detection": "backbone",
+   "segmentation": "backbone"
+  },
+  "note": {
+   "ja": "DINOv3（2025 年、Meta）の小さい ViT。17 億枚からラベル無しで学んだ 7B を蒸留した物で、領域分けや深さのような密な特徴量が DINOv2 より強い（ADE20k の mIoU 47.0、DINOv2 の S は 45.5）。画像全体の分類の強さは DINOv2 とほぼ同じ。パッチは 16 px。DINOv3 License（商用可、条件あり）。",
+   "en": "The small DINOv3 ViT (2025, Meta), distilled from a 7B model learnt without labels on 1.7B images: stronger dense features (segmentation, depth) than DINOv2 (ADE20k mIoU 47.0, DINOv2-S 45.5), about the same for whole-image classification. Patch 16 px. DINOv3 License (commercial use with conditions)."
+  }
+ },
+ {
+  "name": "vit_base_patch16_dinov3.lvd1689m",
+  "library": "timm",
+  "params_m": 85.6,
+  "score": 89.3,
+  "score_of": "imagenet_real_linear",
+  "px": 512,
+  "source": "https://huggingface.co/timm/vit_base_patch16_dinov3.lvd1689m; the number: DINOv3 paper, ViT-B/16, Table 14, IN-ReaL linear, 512 px (patch tokens matched, section 7.1) (https://arxiv.org/abs/2508.10104)",
+  "license": "DINOv3 License (Meta; commercial use allowed with conditions): a copy of the licence goes with the weights or a model made from them when given to others, \"Built with DINOv3\" is shown (Meta's web version), no ITAR or trade-controlled end uses. Weights https://huggingface.co/timm/vit_base_patch16_dinov3.lvd1689m (https://github.com/facebookresearch/dinov3/blob/main/LICENSE.md); code (timm) Apache-2.0",
+  "uses": {
+   "features": "encoder",
+   "detection": "backbone",
+   "segmentation": "backbone"
+  },
+  "note": {
+   "ja": "DINOv3（2025 年、Meta）の中くらいの ViT。密な特徴量が DINOv2 の B より強い（ADE20k の mIoU 51.8 と 48.4）。検出・領域分けの backbone や、精度と重さの間を取る encoder に。パッチは 16 px。DINOv3 License（商用可、条件あり）。",
+   "en": "The base DINOv3 ViT (2025, Meta): stronger dense features than DINOv2-B (ADE20k mIoU 51.8 vs 48.4). A backbone for detection and segmentation, or an encoder between accuracy and weight. Patch 16 px. DINOv3 License (commercial use with conditions)."
+  }
+ },
+ {
+  "name": "vit_large_patch16_dinov3.lvd1689m",
+  "library": "timm",
+  "params_m": 303.1,
+  "score": 90.2,
+  "score_of": "imagenet_real_linear",
+  "px": 512,
+  "source": "https://huggingface.co/timm/vit_large_patch16_dinov3.lvd1689m; the number: DINOv3 paper, ViT-L/16, Table 14, IN-ReaL linear, 512 px (patch tokens matched, section 7.1) (https://arxiv.org/abs/2508.10104)",
+  "license": "DINOv3 License (Meta; commercial use allowed with conditions): a copy of the licence goes with the weights or a model made from them when given to others, \"Built with DINOv3\" is shown (Meta's web version), no ITAR or trade-controlled end uses. Weights https://huggingface.co/timm/vit_large_patch16_dinov3.lvd1689m (https://github.com/facebookresearch/dinov3/blob/main/LICENSE.md); code (timm) Apache-2.0",
+  "uses": {
+   "features": "encoder",
+   "detection": "backbone",
+   "segmentation": "backbone"
+  },
+  "note": {
+   "ja": "DINOv3（2025 年、Meta）の大きい ViT。密な特徴量で DINOv2 の L を大きく上回る（ADE20k の mIoU 54.9 と 48.8）。精度が要る案件の backbone・encoder に。3090（24 GB）で全部を学習し直せる。GPU の機械で動かす。DINOv3 License（商用可、条件あり）。",
+   "en": "The large DINOv3 ViT (2025, Meta): far stronger dense features than DINOv2-L (ADE20k mIoU 54.9 vs 48.8). The backbone or encoder where accuracy matters; a 3090 (24 GB) can fine-tune it whole. Run it on a GPU machine. DINOv3 License (commercial use with conditions)."
+  }
+ },
+ {
+  "name": "vit_huge_plus_patch16_dinov3.lvd1689m",
+  "library": "timm",
+  "params_m": 840.5,
+  "score": 90.3,
+  "score_of": "imagenet_real_linear",
+  "px": 512,
+  "source": "https://huggingface.co/timm/vit_huge_plus_patch16_dinov3.lvd1689m; the number: DINOv3 paper, ViT-H+/16, Table 14, IN-ReaL linear, 512 px (patch tokens matched, section 7.1) (https://arxiv.org/abs/2508.10104)",
+  "license": "DINOv3 License (Meta; commercial use allowed with conditions): a copy of the licence goes with the weights or a model made from them when given to others, \"Built with DINOv3\" is shown (Meta's web version), no ITAR or trade-controlled end uses. Weights https://huggingface.co/timm/vit_huge_plus_patch16_dinov3.lvd1689m (https://github.com/facebookresearch/dinov3/blob/main/LICENSE.md); code (timm) Apache-2.0",
+  "uses": {
+   "features": "encoder",
+   "detection": "backbone",
+   "segmentation": "backbone"
+  },
+  "note": {
+   "ja": "DINOv3（2025 年、Meta）の一番大きい蒸留 ViT（8 億 4 千万）。密な特徴量は L とほぼ同じ（ADE20k の mIoU 54.8）で、画像全体の分類が少し上。重みは 3.4 GB。全部を学習し直すと 24 GB で余裕が少ない。DINOv3 License（商用可、条件あり）。",
+   "en": "The largest distilled DINOv3 ViT (2025, Meta; 840M): dense features about the same as the large one (ADE20k mIoU 54.8), whole-image classification a little better. Weights 3.4 GB; fine-tuning it whole leaves little room in 24 GB. DINOv3 License (commercial use with conditions)."
+  }
+ },
+ {
+  "name": "convnext_tiny.dinov3_lvd1689m",
+  "library": "timm",
+  "params_m": 27.8,
+  "score": 86.6,
+  "score_of": "imagenet_real_linear",
+  "px": 256,
+  "source": "https://huggingface.co/timm/convnext_tiny.dinov3_lvd1689m; the number: DINOv3 paper, ConvNeXt-T, Table 15, IN-ReaL linear at 256 px (https://arxiv.org/abs/2508.10104)",
+  "license": "DINOv3 License (Meta; commercial use allowed with conditions): a copy of the licence goes with the weights or a model made from them when given to others, \"Built with DINOv3\" is shown (Meta's web version), no ITAR or trade-controlled end uses. Weights https://huggingface.co/timm/convnext_tiny.dinov3_lvd1689m (https://github.com/facebookresearch/dinov3/blob/main/LICENSE.md); code (timm) Apache-2.0",
+  "uses": {
+   "features": "encoder",
+   "detection": "backbone",
+   "segmentation": "backbone"
+  },
+  "note": {
+   "ja": "DINOv3 の 7B を ConvNeXt に蒸留した小さい版（2025 年、Meta）。CNN なので、FPN をつなぐ検出・領域分けの backbone に組みやすい。ADE20k の mIoU 42.7（ImageNet-22k で教師ありに学んだ同じ大きさは 24.8）。DINOv3 License（商用可、条件あり）。",
+   "en": "The tiny ConvNeXt distilled from DINOv3's 7B (2025, Meta): a CNN, easy to build into a detector or segmenter with an FPN. ADE20k mIoU 42.7 (the same size learnt supervised on ImageNet-22k: 24.8). DINOv3 License (commercial use with conditions)."
+  }
+ },
+ {
+  "name": "convnext_small.dinov3_lvd1689m",
+  "library": "timm",
+  "params_m": 49.5,
+  "score": 87.9,
+  "score_of": "imagenet_real_linear",
+  "px": 256,
+  "source": "https://huggingface.co/timm/convnext_small.dinov3_lvd1689m; the number: DINOv3 paper, ConvNeXt-S, Table 15, IN-ReaL linear at 256 px (https://arxiv.org/abs/2508.10104)",
+  "license": "DINOv3 License (Meta; commercial use allowed with conditions): a copy of the licence goes with the weights or a model made from them when given to others, \"Built with DINOv3\" is shown (Meta's web version), no ITAR or trade-controlled end uses. Weights https://huggingface.co/timm/convnext_small.dinov3_lvd1689m (https://github.com/facebookresearch/dinov3/blob/main/LICENSE.md); code (timm) Apache-2.0",
+  "uses": {
+   "features": "encoder",
+   "detection": "backbone",
+   "segmentation": "backbone"
+  },
+  "note": {
+   "ja": "DINOv3 の 7B を ConvNeXt に蒸留した S 版（2025 年、Meta）。FPN をつなぐ検出・領域分けの backbone に。ADE20k の mIoU 44.8（教師ありの同じ大きさは 22.6）。DINOv3 License（商用可、条件あり）。",
+   "en": "The small ConvNeXt distilled from DINOv3's 7B (2025, Meta): a backbone for a detector or segmenter with an FPN. ADE20k mIoU 44.8 (supervised, same size: 22.6). DINOv3 License (commercial use with conditions)."
+  }
+ },
+ {
+  "name": "convnext_base.dinov3_lvd1689m",
+  "library": "timm",
+  "params_m": 87.6,
+  "score": 88.5,
+  "score_of": "imagenet_real_linear",
+  "px": 256,
+  "source": "https://huggingface.co/timm/convnext_base.dinov3_lvd1689m; the number: DINOv3 paper, ConvNeXt-B, Table 15, IN-ReaL linear at 256 px (https://arxiv.org/abs/2508.10104)",
+  "license": "DINOv3 License (Meta; commercial use allowed with conditions): a copy of the licence goes with the weights or a model made from them when given to others, \"Built with DINOv3\" is shown (Meta's web version), no ITAR or trade-controlled end uses. Weights https://huggingface.co/timm/convnext_base.dinov3_lvd1689m (https://github.com/facebookresearch/dinov3/blob/main/LICENSE.md); code (timm) Apache-2.0",
+  "uses": {
+   "features": "encoder",
+   "detection": "backbone",
+   "segmentation": "backbone"
+  },
+  "note": {
+   "ja": "DINOv3 の 7B を ConvNeXt に蒸留した B 版（2025 年、Meta）。FPN をつなぐ検出・領域分けの backbone に。ADE20k の mIoU 46.3（教師ありの同じ大きさは 26.5）。DINOv3 License（商用可、条件あり）。",
+   "en": "The base ConvNeXt distilled from DINOv3's 7B (2025, Meta): a backbone for a detector or segmenter with an FPN. ADE20k mIoU 46.3 (supervised, same size: 26.5). DINOv3 License (commercial use with conditions)."
+  }
+ },
+ {
+  "name": "convnext_large.dinov3_lvd1689m",
+  "library": "timm",
+  "params_m": 196.2,
+  "score": 88.9,
+  "score_of": "imagenet_real_linear",
+  "px": 256,
+  "source": "https://huggingface.co/timm/convnext_large.dinov3_lvd1689m; the number: DINOv3 paper, ConvNeXt-L, Table 15, IN-ReaL linear at 256 px (https://arxiv.org/abs/2508.10104)",
+  "license": "DINOv3 License (Meta; commercial use allowed with conditions): a copy of the licence goes with the weights or a model made from them when given to others, \"Built with DINOv3\" is shown (Meta's web version), no ITAR or trade-controlled end uses. Weights https://huggingface.co/timm/convnext_large.dinov3_lvd1689m (https://github.com/facebookresearch/dinov3/blob/main/LICENSE.md); code (timm) Apache-2.0",
+  "uses": {
+   "features": "encoder",
+   "detection": "backbone",
+   "segmentation": "backbone"
+  },
+  "note": {
+   "ja": "DINOv3 の 7B を ConvNeXt に蒸留した L 版（2025 年、Meta）。CNN の backbone で一番強い（ADE20k の mIoU 47.8、教師ありの同じ大きさは 33.3）。精度が要る検出・領域分けに。GPU の機械で動かす。DINOv3 License（商用可、条件あり）。",
+   "en": "The large ConvNeXt distilled from DINOv3's 7B (2025, Meta): the strongest CNN backbone here (ADE20k mIoU 47.8; supervised, same size: 33.3). For detection or segmentation where accuracy matters; run it on a GPU machine. DINOv3 License (commercial use with conditions)."
+  }
+ },
+ {
+  "name": "qwen_image_vae",
+  "library": "diffusers",
+  "repo": "Qwen/Qwen-Image",
+  "subfolder": "vae",
+  "class_name": "AutoencoderKLQwenImage",
+  "params_m": 126.9,
+  "score": 33.42,
+  "score_of": "imagenet_psnr",
+  "px": 256,
+  "source": "https://huggingface.co/Qwen/Qwen-Image/tree/main/vae; the number: Qwen-Image technical report, Table 2 (https://arxiv.org/abs/2508.02324)",
+  "license": "Apache-2.0: code (diffusers) https://github.com/huggingface/diffusers/blob/main/LICENSE; weights https://huggingface.co/Qwen/Qwen-Image (license: apache-2.0)",
+  "uses": {
+   "features": "autoencoder"
+  },
+  "note": {
+   "ja": "Qwen-Image（2025 年）の VAE。encoder と decoder の対で、文字などの細部まで戻す。画像を 1/8 の大きさの 16 チャネルにする。動画と同じ形 [B, 3, T, H, W]（画像は T=1）で、画素は -1〜1。再構成の基準と、凍結した潜在の特徴量の比べに。",
+   "en": "Qwen-Image's VAE (2025): an encoder with its decoder that brings back fine detail such as text. An image becomes 16 channels at 1/8 of its size. It takes video's shape [B, 3, T, H, W] (T = 1 for an image), pixels in [-1, 1]. A baseline for reconstruction, and its frozen latent for features."
+  }
+ },
+ {
+  "name": "pp_ocrv6_small_det",
+  "library": "transformers",
+  "repo": "PaddlePaddle/PP-OCRv6_small_det_safetensors",
+  "class_name": "PPOCRV6SmallDetForObjectDetection",
+  "uses": {
+   "ocr": "reader"
+  },
+  "params_m": 2.5,
+  "score": 84.1,
+  "score_of": "ppocr_v6_det_hmean",
+  "px": 736,
+  "source": "https://huggingface.co/PaddlePaddle/PP-OCRv6_small_det_safetensors (README, the detection table: PP-OCRv6_small, Average) | https://arxiv.org/abs/2606.13108",
+  "license": "Apache-2.0 code (https://github.com/huggingface/transformers/blob/v5.24.1/LICENSE); Apache-2.0 weights (https://huggingface.co/PaddlePaddle/PP-OCRv6_small_det_safetensors)",
+  "note": {
+   "ja": "PP-OCRv6（2026、PaddleOCR）の小さい文字行の検出器。文字行のある所を確率の地図で出す（日本語の H-mean 82.3%）。transformers の後処理（地図から枠を作る）は OpenCV を使い、箱には無いので、枠は自分で作る。読むには認識器と組む。",
+   "en": "PP-OCRv6's (2026, PaddleOCR) small text-line detector: a probability map of where the lines are (Japanese H-mean 82.3%). transformers' post-processing, from the map to boxes, needs OpenCV, which the box lacks: make the boxes yourself. Pair it with a recognizer to read."
+  }
+ },
+ {
+  "name": "pp_ocrv6_small_rec",
+  "library": "transformers",
+  "repo": "PaddlePaddle/PP-OCRv6_small_rec_safetensors",
+  "class_name": "PPOCRV6SmallRecForTextRecognition",
+  "uses": {
+   "ocr": "reader"
+  },
+  "params_m": 5.3,
+  "score": 81.3,
+  "score_of": "ppocr_v6_rec_accuracy",
+  "px": 48,
+  "source": "https://huggingface.co/PaddlePaddle/PP-OCRv6_small_rec_safetensors (README, the recognition table: PP-OCRv6_small, W-Avg) | https://arxiv.org/abs/2606.13108",
+  "license": "Apache-2.0 code (https://github.com/huggingface/transformers/blob/v5.24.1/LICENSE); Apache-2.0 weights (https://huggingface.co/PaddlePaddle/PP-OCRv6_small_rec_safetensors)",
+  "note": {
+   "ja": "PP-OCRv6（2026、PaddleOCR）の小さい文字行の認識器。切り出した 1 行を読む（CTC）。50 の言語を 1 つで扱い、日本語の精度は 88.2%。行は検出器か、物の矩形から切り出す。",
+   "en": "PP-OCRv6's (2026, PaddleOCR) small text-line recognizer: it reads one cropped line (CTC), 50 languages in one model, Japanese accuracy 88.2%. The lines come from a detector or from the objects' boxes."
+  }
+ },
+ {
+  "name": "got_ocr2",
+  "library": "transformers",
+  "repo": "stepfun-ai/GOT-OCR-2.0-hf",
+  "class_name": "GotOcr2ForConditionalGeneration",
+  "uses": {
+   "ocr": "reader"
+  },
+  "params_m": 560.5,
+  "score": 0.972,
+  "score_of": "got_document_f1",
+  "px": 1024,
+  "source": "https://arxiv.org/abs/2409.01704 (Table 1: GOT, F1-score, en) | https://huggingface.co/stepfun-ai/GOT-OCR-2.0-hf",
+  "license": "Apache-2.0 code (https://github.com/huggingface/transformers/blob/v5.24.1/LICENSE); Apache-2.0 weights (https://huggingface.co/stepfun-ai/GOT-OCR-2.0-hf)",
+  "note": {
+   "ja": "GOT-OCR 2.0（2024、StepFun ほか）。1024×1024 の画像から文字を書き出す、小さい生成型の読み手。枠や色で領域を指して、その中だけを読める。値の一覧より、ページ全体の文字に向く。",
+   "en": "GOT-OCR 2.0 (2024, StepFun and others): a small generative reader that writes out the text of a 1024x1024 image, and can read only a region given by a box or a colour. Suited to a page's whole text rather than a list of values."
+  }
+ },
+ {
+  "name": "glm_ocr",
+  "library": "transformers",
+  "repo": "zai-org/GLM-OCR",
+  "class_name": "GlmOcrForConditionalGeneration",
+  "uses": {
+   "ocr": "reader"
+  },
+  "params_m": 1107.4,
+  "score": 94.62,
+  "score_of": "omnidocbench_v15",
+  "px": 3104,
+  "source": "https://huggingface.co/zai-org/GLM-OCR (README: OmniDocBench V1.5 94.62) | https://arxiv.org/abs/2603.10910",
+  "license": "Apache-2.0 code (https://github.com/huggingface/transformers/blob/v5.24.1/LICENSE); MIT weights (https://huggingface.co/zai-org/GLM-OCR)",
+  "note": {
+   "ja": "GLM-OCR（2026、Z.ai）。文字・表・数式を読む小さい VLM で、決まった JSON の形で項目を抜き出す指示（情報の抽出）も受ける。公表の値は、レイアウトのモデルと組んだ文書の解析の値。",
+   "en": "GLM-OCR (2026, Z.ai): a small VLM that reads text, tables and formulas, and also takes a prompt to extract fields into a fixed JSON form. Its published number is a document parse with a layout model."
+  }
+ },
+ {
+  "name": "lightonocr3_1b",
+  "library": "transformers",
+  "repo": "lightonai/LightOnOCR-3-1B",
+  "class_name": "LightOnOcrForConditionalGeneration",
+  "uses": {
+   "ocr": "reader"
+  },
+  "params_m": 1005.6,
+  "score": 84.5,
+  "score_of": "olmocr_bench",
+  "px": 1540,
+  "source": "https://huggingface.co/lightonai/LightOnOCR-3-1B (.eval_results/olmocrbench.yaml: overall, from https://huggingface.co/blog/lightonai/lightonocr-3)",
+  "license": "Apache-2.0 code (https://github.com/huggingface/transformers/blob/v5.24.1/LICENSE); Apache-2.0 weights (https://huggingface.co/lightonai/LightOnOCR-3-1B)",
+  "note": {
+   "ja": "LightOnOCR-3 の 1B（2026、LightOn）。ページの画像から文字を Markdown で書き出し、grounding の指示で塊ごとの種類と枠も出す。指示はこの 2 つ（空か grounding）だけで、ほかは学習の外。",
+   "en": "LightOnOCR-3 1B (2026, LightOn): writes out a page image's text as Markdown, and with the grounding prompt each block's kind and box. Only these two prompts (empty or grounding): any other is outside its training."
+  }
+ },
+ {
+  "name": "lightonocr3_4b",
+  "library": "transformers",
+  "repo": "lightonai/LightOnOCR-3-4B",
+  "class_name": "Qwen3_5ForConditionalGeneration",
+  "uses": {
+   "ocr": "reader"
+  },
+  "params_m": 4539.3,
+  "score": 86.3,
+  "score_of": "olmocr_bench",
+  "px": 1540,
+  "source": "https://huggingface.co/lightonai/LightOnOCR-3-4B (.eval_results/olmocrbench.yaml: overall, from https://huggingface.co/blog/lightonai/lightonocr-3)",
+  "license": "Apache-2.0 code (https://github.com/huggingface/transformers/blob/v5.24.1/LICENSE); Apache-2.0 weights (https://huggingface.co/lightonai/LightOnOCR-3-4B)",
+  "note": {
+   "ja": "LightOnOCR-3 の 4B（2026、LightOn）。この系統で最も精度が高く、Qwen3.5 の VLM の作り。使い方は 1B と同じ（空の指示か grounding）。重みは 9 GB で、学習には GPU の機械が要る。",
+   "en": "LightOnOCR-3 4B (2026, LightOn): the family's most accurate, built on the Qwen3.5 VLM. Used as the 1B is (an empty prompt or grounding). Its weights are 9 GB: training it needs a GPU machine."
+  }
+ }
+]

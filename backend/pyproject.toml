@@ -1,0 +1,46 @@
+[project]
+name = "modelloop"
+version = "0.1.0"
+description = "llm-agents-for-VisionModel: train, evaluate and fix image models automatically"
+requires-python = ">=3.12"
+dependencies = [
+    "diffusers==0.43.0",
+    "fastapi==0.141.1",
+    "httpx==0.28.1",
+    "lightly==1.6.1",
+    "lightning==2.6.6",
+    "mcp==2.2.0",
+    "pillow==12.3.0",
+    "pypdf==7.3.1",
+    "scipy==1.18.1",
+    "segmentation-models-pytorch==0.6.0",
+    "timm==1.0.31",
+    "torch==2.15.0",
+    "torchvision==0.29.2",
+    "transformers==5.24.1",
+    "uvicorn==0.53.0",
+]
+
+[dependency-groups]
+dev = ["pytest", "ruff"]
+
+[build-system]
+requires = ["uv_build==0.11.22"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-root = ""
+
+# CPU build of torch (no NVIDIA GPU required). When a CUDA machine is used,
+# switch this index to the matching CUDA one (e.g. https://download.pytorch.org/whl/cu128).
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+torchvision = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.ruff]
+src = ["."]

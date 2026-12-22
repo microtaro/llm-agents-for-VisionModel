@@ -1,0 +1,211 @@
+
+@import "tailwindcss" source(".");
+@import "tw-animate-css";
+
+
+@theme inline {
+
+  --text-tiny: calc(10rem / 14);
+  --text-note: calc(11rem / 14);
+  --text-small: calc(12rem / 14);
+  --text-body: calc(13rem / 14);
+  --text-lead: 1rem;
+  --text-heading: calc(15rem / 14);
+  --text-large: calc(16rem / 14);
+  --text-title: calc(17rem / 14);
+  --color-background: var(--table);
+  --color-foreground: var(--ink);
+  --color-card: var(--sheet);
+  --color-card-foreground: var(--ink);
+  --color-popover: var(--sheet);
+  --color-popover-foreground: var(--ink);
+  --color-primary: var(--action);
+  --color-primary-foreground: var(--action-ink);
+  --color-secondary: var(--surface);
+  --color-secondary-foreground: var(--ink);
+  --color-muted: var(--table);
+  --color-muted-foreground: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--ink);
+  --color-destructive: var(--failed);
+  --color-destructive-foreground: var(--action-ink);
+  --color-border: var(--line);
+  --color-input: var(--line);
+  --color-ring: var(--action);
+  --color-table: var(--table);
+  --color-sheet: var(--sheet);
+  --color-ink: var(--ink);
+  --color-line: var(--line);
+  --color-action: var(--action);
+  --color-unprocessed: var(--unprocessed);
+  --color-processing: var(--processing);
+  --color-annotated: var(--annotated);
+  --color-here: var(--here);
+  --color-here-ink: var(--here-ink);
+  --color-failed: var(--failed);
+  --color-surface: var(--surface);
+  --color-selected: var(--selected);
+  --color-draft: var(--draft);
+  --color-hover: var(--hover);
+  --color-answer: var(--answer);
+  --color-added: var(--added);
+  --color-run-line: var(--run-line);
+  --color-track: var(--track);
+  --color-backdrop: var(--backdrop);
+  --color-processing-ink: var(--processing-ink);
+  --color-annotated-ink: var(--annotated-ink);
+  --color-action-hover: var(--action-hover);
+  --color-failed-hover: var(--failed-hover);
+  --color-selected-ink: var(--selected-ink);
+  --color-overlay: var(--overlay);
+  --color-fill-ink: var(--fill-ink);
+  --color-bright-fill-ink: var(--bright-fill-ink);
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 4px;
+  --radius-xl: 6px;
+  --font-sans: "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", "Meiryo", system-ui, sans-serif;
+  --font-mono: ui-monospace, Menlo, Consolas, monospace;
+}
+
+:root {
+  /* The map row's height, set by StageBar; the side panel sits below it. */
+  --stage-bar: 0px;
+  /* The gallery's title row; the side panel is this much shorter so its bottom stays in view. */
+  --gallery-head: 0px;
+  --table: #e4e7eb;
+  --sheet: #fafbfc;
+  --ink: #1e2632;
+
+  --muted: #5c6776;
+  --line: #c9cfd6;
+
+  --action: #5b3fd6;
+  --action-ink: #ffffff;
+  --unprocessed: #9aa3ae;
+  --processing: #c98a0c;
+  --annotated: #23845a;
+
+  --here: #0097a7;
+  --here-ink: #ffffff;
+  --failed: #c0392b;
+  /* Fields, cards and boxes on a sheet (was white). */
+  --surface: #ffffff;
+  /* The chosen object or line, the person's words in the chat. */
+  --selected: #ece8fb;
+  /* A draft being made, the band while editing. */
+  --draft: #fff8e8;
+  --hover: #f2f4f7;
+  /* The AI's answers. */
+  --answer: #eef1f5;
+  /* The run looked at, the last chosen row. */
+  --accent: #eceff3;
+  /* A sentence or label added in a draft. */
+  --added: #d9f2e3;
+  --run-line: #a9b3c0;
+  --track: #e3e7ee;
+  /* Behind an image: dark in both, so the image looks the same. */
+  --backdrop: #1e2632;
+  --processing-ink: #8a5c00;
+
+  --annotated-ink: #1a6b47;
+  --action-hover: #4a31b8;
+  --failed-hover: #a5301f;
+  /* The chosen object's text on --selected. */
+  --selected-ink: #3b2a96;
+  /* Labels laid over an image (pick for the next run): readable on any image. */
+  --overlay: rgba(250, 251, 252, 0.92);
+
+  --fill-ink: #ffffff;
+  --bright-fill-ink: #1e2632;
+  /* The figures' series, in this fixed order (the dataviz skill's reference categorical palette,
+     validated on --surface: slots 3 to 5 are under 3:1, so every figure has a legend or direct
+     names, and a table beside it). */
+  --chart-1: #2a78d6;
+  --chart-2: #eb6834;
+  --chart-3: #1baf7a;
+  --chart-4: #eda100;
+  --chart-5: #e87ba4;
+  --chart-6: #008300;
+  --chart-7: #6250d6;
+  --chart-8: #e34948;
+  color-scheme: light;
+}
+
+
+:root[data-theme="dark"] {
+  --table: #1a2029;
+  --sheet: #212833;
+  --ink: #e3e8ef;
+  --muted: #9aa6b5;
+  --line: #3b4554;
+  --action: #7b6cf0;
+  --action-ink: #ffffff;
+  --unprocessed: #6d7785;
+  --processing: #e0a43c;
+  --annotated: #43b07f;
+  --here: #4dd0e1;
+  --here-ink: #141a22;
+  --failed: #e5675a;
+  --surface: #29313d;
+  --selected: #37325a;
+  /* The figures' series for dark: the palette's own dark steps, validated on --surface. */
+  --chart-1: #3987e5;
+  --chart-2: #d95926;
+  --chart-3: #199e70;
+  --chart-4: #c98500;
+  --chart-5: #d55181;
+  --chart-6: #0ca30c;
+  --chart-7: #9085e9;
+  --chart-8: #e66767;
+  --draft: #3a3120;
+  --hover: #2c3542;
+  --answer: #262e3a;
+  --accent: #2b3441;
+  --added: #1f4030;
+  --run-line: #56637a;
+  --track: #333c49;
+  --backdrop: #0f1319;
+  --processing-ink: #f0c070;
+  --annotated-ink: #6fd3a3;
+  --action-hover: #6a5bd8;
+  --failed-hover: #c95144;
+  --selected-ink: #dbe3ee;
+  --overlay: rgba(33, 40, 51, 0.92);
+  --fill-ink: #141a22;
+  --bright-fill-ink: #141a22;
+  color-scheme: dark;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    font-size: 14px;
+  }
+  /* The ticks and sliders in the operations' color, not the browser's blue. */
+  input[type="checkbox"],
+  input[type="radio"],
+  input[type="range"] {
+    accent-color: var(--action);
+  }
+  body {
+    @apply bg-background text-foreground font-sans;
+    margin: 0;
+    line-height: 1.6;
+  }
+  h1,
+  h2,
+  h3 {
+    font-weight: 600;
+  }
+}
+
+/* In the dark theme, small indigo links on selected rows need a lighter
+   foreground than the fills of buttons and the graph's strokes. */
+@layer utilities {
+  :root[data-theme="dark"] .text-action {
+    color: color-mix(in srgb, var(--action), var(--selected-ink) 55%);
+  }
+}

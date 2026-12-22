@@ -1,0 +1,10 @@
+{
+  "1703.06870": "Mask R-CNN",
+  "1504.08083": "Fast R-CNN",
+  "1506.01497": "Faster R-CNN: Towards Real-Time Object Detection with Region Proposal Networks",
+  "1604.03540": "Training Region-based Object Detectors with Online Hard Example Mining",
+  "2407.17140": "RT-DETRv2: Improved Baseline with Bag-of-Freebies for Real-Time Detection Transformer",
+  "2304.08069": "DETRs Beat YOLOs on Real-time Object Detection",
+  "1607.06450": "Layer Normalization",
+  "1812.01187": "Bag of Tricks for Image Classification with Convolutional Neural Networks"
+}

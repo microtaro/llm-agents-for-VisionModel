@@ -1,0 +1,111 @@
+.flow-sheet {
+  container-type: inline-size;
+}
+.flow-sheet button:not([data-flow-node]) {
+  min-height: 2.2rem;
+}
+.flow-sheet #flow-detail > button {
+  align-self: flex-start;
+}
+.flow-map {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 2rem minmax(0, 1.16fr) 2rem minmax(0, 1fr);
+  align-items: stretch;
+}
+.flow-map [data-flow-node] {
+  min-height: 6.4rem;
+  background: color-mix(in srgb, var(--sheet) 80%, var(--table));
+}
+.flow-map :is([data-flow-node="model"], [data-flow-node="learning"]) {
+  border-color: color-mix(in srgb, var(--ink) 30%, var(--line));
+  background: var(--answer);
+}
+.flow-map [data-flow-node="change"] {
+  background: color-mix(in srgb, var(--selected) 67%, var(--sheet));
+  border-color: color-mix(in srgb, var(--action) 50%, var(--line));
+  color: var(--selected-ink);
+}
+.flow-map [data-flow-node]:is(:hover, [aria-expanded="true"]) {
+  border-color: var(--action);
+  background: var(--selected);
+}
+.flow-map [data-flow-arrow] {
+  align-self: center;
+  justify-self: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  color: var(--muted);
+}
+.flow-map[data-untrained="true"] [data-flow-node="change"] {
+  grid-column: 1/-1;
+  min-height: 4rem;
+}
+.flow-weight {
+  grid-column: 1/-1;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--muted);
+  font-size: var(--text-small);
+  padding-block: 0.28rem;
+}
+.flow-weight::before {
+  content: "";
+}
+.flow-weight svg {
+  width: 2rem;
+  height: 2rem;
+}
+.flow-thumb {
+  flex: none;
+  width: clamp(3rem, 8cqi, 5rem);
+  height: 4.3rem;
+}
+@media (pointer: coarse) {
+  .flow-sheet button:not([data-flow-node]),
+  [data-section="overview"] [data-outcome] button,
+  [data-flow-results] button {
+    min-height: 44px;
+  }
+}
+@container (max-width:38rem) {
+  .flow-map {
+    grid-template-columns: minmax(0, 1fr) 1.3rem minmax(0, 1.1fr) 1.3rem minmax(0, 1fr);
+  }
+  .flow-map [data-flow-node] {
+    padding: 0.45rem;
+  }
+  .flow-map [data-flow-arrow] {
+    width: 1.25rem;
+  }
+  .flow-map [data-flow-node] > span:last-child {
+    flex-wrap: wrap;
+  }
+}
+@container (max-width:29rem) {
+  .flow-map {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+  .flow-map [data-flow-node] {
+    min-height: 4.5rem;
+  }
+  .flow-map [data-flow-node="change"] {
+    order: -1;
+  }
+  .flow-map [data-flow-arrow] {
+    display: none;
+  }
+  .flow-map [data-flow-node] > span:last-child {
+    flex-wrap: nowrap;
+  }
+  .flow-thumb {
+    height: 2.65rem;
+  }
+  .flow-weight {
+    display: flex;
+    justify-content: center;
+  }
+}

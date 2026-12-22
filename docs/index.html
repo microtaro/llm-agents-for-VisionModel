@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Improve existing vision models · LLM Agents for VisionModel</title>
-<meta name="description" content="Run experiments on your images with AI agents. Train and evaluate pretrained vision models, change their architecture or training method and compare accuracy and speed.">
+<meta name="description" content="Train and improve pretrained vision models with AI agents. Choose from 78 models and components, including ResNet, Faster R-CNN, SAM 3 and DINOv3. Linux only.">
 <link rel="icon" href="media/visionmodel.png">
 <script>if (location.hash === "#ja") document.documentElement.lang = "ja"</script>
 <style>
@@ -26,6 +26,14 @@ nav a[aria-current]{border-bottom:2px solid var(--accent);color:white}
 nav a:hover{color:var(--accent)}
 h1{font-size:clamp(27px,3.2vw,47px);line-height:1.17;letter-spacing:-.035em;margin:26px 0 10px;text-wrap:balance}
 p{margin:0}
+.catalog{margin:19px 0;border-block:1px solid var(--line);padding:14px 0 16px}
+.catalog h2{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 18px;margin:0;font-size:clamp(18px,1.55vw,22px)}
+.catalog a{font-size:15px;font-weight:500;letter-spacing:0}
+.catalog dl{display:flex;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;margin:10px 0}
+.catalog dt{color:var(--sub);font-size:14px}
+.catalog dd{margin:2px 0 0;font-weight:600}
+.catalog dd span{white-space:nowrap}
+.catalog p{font-size:14px;color:var(--sub)}
 .goal{margin:20px 0 12px;border-left:3px solid var(--accent);padding:2px 0 2px 17px}
 .goal h2{margin:0 0 4px;color:var(--accent);font-size:15px;letter-spacing:0}
 .goal p{font-size:clamp(18px,1.48vw,22px);font-weight:600;line-height:1.42;text-wrap:pretty}
@@ -67,6 +75,12 @@ th:last-child,td:last-child{text-align:right}
 .detail td:nth-child(2){color:#b6c6ff}
 .detail tr:first-child td:nth-child(2){color:#ffb6ba}
 footer{padding:20px 0 36px}
+@media(max-width:1120px){
+.catalog dl{display:grid;grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:850px){
+.catalog dl{grid-template-columns:repeat(2,1fr)}
+}
 @media(max-width:1030px){
 .watch,.compare{grid-template-columns:1fr}
 .compare{gap:8px}
@@ -83,6 +97,10 @@ nav a:last-child{margin-left:auto}
 h1{margin-top:21px;line-height:1.3}
 html:lang(ja) h1{font-size:min(6.6vw,27px)}
 h1 span span{display:block}
+.catalog{padding:12px 0;margin:14px 0}
+.catalog dl{display:block}
+.catalog dl div{display:grid;grid-template-columns:34% 1fr;gap:7px;align-items:baseline;padding:3px 0}
+.catalog dd{margin:0;font-size:14px}
 .goal{padding-left:12px;margin-top:16px}
 .walkthrough{margin-top:17px;padding-top:16px}
 .watch{margin-top:16px;gap:20px}
@@ -104,14 +122,25 @@ button{min-height:48px}
 <main>
 <h1><span lang="en">Improve existing vision models on your own images</span><span lang="ja">訓練と評価を重ねて、<span>既存の画像モデルを改良する</span></span></h1>
 <p class="lead"><span lang="en">Set a goal and a run budget. An AI agent starts from pretrained weights, trains on your images and examines learning curves and mistakes. Within the limits you set, it can change the model architecture or training method and test again on the same images. You decide which model to keep.</span><span lang="ja">目標と実行回数の上限を決めると、AIエージェントが手元の画像で学習済みモデルを訓練・評価します。学習曲線や誤判定を手がかりに、任せた範囲でモデルの構造や学習方法を変え、同じ画像で再評価します。どのモデルを採用するかは自分で決められます。</span></p>
+<section class="catalog">
+<h2><span lang="en">78 pretrained models and components</span><span lang="ja">対応モデル・部品は全78種</span>
+<a lang="en" href="https://github.com/microtaro/llm-agents-for-VisionModel/blob/main/docs/models.md">Full catalog ↗</a>
+<a lang="ja" href="https://github.com/microtaro/llm-agents-for-VisionModel/blob/main/docs/models.ja.md">一覧を見る ↗</a></h2>
+<dl>
+<div><dt><span lang="en">Classification</span><span lang="ja">画像分類</span></dt><dd><span>ResNet-50</span> · <span>MobileNetV3</span></dd></div>
+<div><dt><span lang="en">Object detection</span><span lang="ja">物体検出</span></dt><dd><span>Faster R-CNN</span> · <span>RT-DETRv2</span></dd></div>
+<div><dt><span lang="en">Segmentation</span><span lang="ja">領域の検出</span></dt><dd><span>Mask R-CNN</span> · <span>SAM 3</span></dd></div>
+<div><dt><span lang="en">Feature extraction</span><span lang="ja">特徴抽出</span></dt><dd><span>DINOv3</span> · <span>SigLIP 2</span></dd></div>
+<div><dt><span lang="en">OCR</span><span lang="ja">文字認識（OCR）</span></dt><dd><span>PP-OCRv6</span> · <span>GLM-OCR</span></dd></div>
+</dl>
+<p><span lang="en">The app downloads pretrained weights as needed.</span><span lang="ja">学習済みの重みは必要なときにダウンロードします。</span></p>
+</section>
 <section class="goal">
 <h2><span lang="en">Example experiment</span><span lang="ja">実験の目標例</span></h2>
 <p><span lang="en">Can we cut inference time per image without losing accuracy?</span><span lang="ja">正解率を落とさずに、画像1枚の推論時間を短くできるか？</span></p>
 <p><span lang="en">Compare MobileNetV3 Small with ResNet-18 on the same PC. Try a smaller input size. Check both accuracy and time per image after each change.</span><span lang="ja">同じPCで MobileNetV3 Small と ResNet-18 を比較します。入力画像を小さくする方法も試し、変更ごとに正解率と推論時間の両方を比べます。</span></p>
 </section>
 <div class="models">
-<a lang="en" href="https://github.com/microtaro/llm-agents-for-VisionModel/blob/main/docs/models.md">Browse all 78 models and components ↗</a>
-<a lang="ja" href="https://github.com/microtaro/llm-agents-for-VisionModel/blob/main/docs/models.ja.md">モデルと部品の一覧を見る（全78件）↗</a>
 <details>
 <summary><span lang="en">Measured accuracy · Two ways to fine-tune MobileNetV3 Small</span><span lang="ja">正解率の実測例 · MobileNetV3 Small で学習する層を変えた結果</span></summary>
 <div class="compare">

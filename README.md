@@ -4,7 +4,17 @@
 
 <h1 align="center">LLM Agents for VisionModel</h1>
 
-**Train, evaluate and improve existing vision models on your own images.**
+**Train, evaluate and improve existing vision models on your own images with AI agents.**
+
+**Choose from 78 pretrained models and components.** The app downloads weights as needed. [Full catalog](docs/models.md)
+
+| Task | Examples |
+| --- | --- |
+| [Classification](docs/models.md#classification) | ResNet-50, MobileNetV3 |
+| [Object detection](docs/models.md#object-detection) | Faster R-CNN, RT-DETRv2 |
+| [Segmentation](docs/models.md#instance-segmentation) | Mask R-CNN, SAM 3 |
+| [Feature extraction](docs/models.md#feature-extractors) | DINOv3, SigLIP 2 |
+| [OCR](docs/models.md#reading-text) | PP-OCRv6, GLM-OCR |
 
 > Example goal · “Can we reduce inference time per image on this PC without losing accuracy?”
 
@@ -12,11 +22,9 @@ Set a goal and a run budget. An AI agent starts from a pretrained model, studies
 
 Review each proposal or let the agent run trials within the limits you set. You decide which model to keep.
 
-**Linux only · Development preview v0.1.0** · [Browse 78 models and components](docs/models.md) · [Run locally](#run-locally) · [Video](#video) · [Use your own images](#use-your-own-images)
+**Linux only · Development preview v0.1.0** · [Run locally](#run-locally) · [Video](#video) · [Use your own images](#use-your-own-images)
 
 ## What can I test?
-
-Start with a pretrained model for [classification](docs/models.md#classification), [detection](docs/models.md#object-detection) or [segmentation](docs/models.md#instance-segmentation). The catalog also includes [feature extractors](docs/models.md#feature-extractors) and [OCR models](docs/models.md#reading-text).
 
 | Example goal | What to try | How to judge the change |
 | --- | --- | --- |

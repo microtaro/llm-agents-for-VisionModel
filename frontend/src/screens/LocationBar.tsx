@@ -104,7 +104,7 @@ export function LocationBar(props: ExperimentPlace | { library: true; settings: 
       ) : (
         <div className="flex min-h-[calc(2.25rem+1px)] min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1 @max-[42rem]/header:basis-full">
           <h1 className="m-0 flex items-center gap-2 text-title">
-            <img src="/favicon.svg" alt="" width="26" height="26" />
+            <img src="/icon.png" alt="" width="26" height="26" />
             {t("library.title")}
           </h1>
           {!props.settings && edition && (

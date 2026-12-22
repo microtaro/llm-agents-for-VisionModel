@@ -1,6 +1,8 @@
 * text=auto eol=lf
 *.png binary
 *.jpg binary
+*.gif binary
+*.mp4 binary
 
 # The bundled CSS template literals retain upstream indentation.
 frontend/dist/assets/*.js linguist-generated=true -whitespace

@@ -6,10 +6,8 @@ export type Lang = "ja" | "en";
 const DICTS: Record<Lang, Record<string, string>> = { ja, en };
 const KEY = "agent-app.lang";
 
-
-export function startLang(saved: string | null, browser: string): Lang {
-  if (saved === "ja" || saved === "en") return saved;
-  return browser.toLowerCase().startsWith("ja") ? "ja" : "en";
+export function startLang(saved: string | null): Lang {
+  return saved === "ja" ? "ja" : "en";
 }
 
 function initial(): Lang {
@@ -17,9 +15,9 @@ function initial(): Lang {
   try {
     saved = window.localStorage.getItem(KEY);
   } catch {
-    // Storage may be blocked; the browser's language decides.
+    // Use English when browser storage is unavailable.
   }
-  return startLang(saved, window.navigator.language ?? "");
+  return startLang(saved);
 }
 
 let lang: Lang = typeof window === "undefined" ? "ja" : initial();

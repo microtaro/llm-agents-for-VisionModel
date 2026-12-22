@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Classify indicator lights · LLM Agents for VisionModel</title>
+<meta name="description" content="Watch a vision model learn to classify indicator lights. Inspect training curves, compare predictions and ask an AI agent about deployment.">
+<link rel="icon" href="media/visionmodel.png">
+<script>if (location.hash === "#ja") document.documentElement.lang = "ja"</script>
+<style>
+:root{color-scheme:dark;--ink:#f7f8ff;--sub:#bbc4de;--line:#333955;--accent:#68f1ed;--bg:#10132f}
+*{box-sizing:border-box}
+[lang=en] [lang=ja],[lang=ja] [lang=en]{display:none}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,"Yu Gothic UI",sans-serif}
+header,main,footer{width:min(93%,1360px);margin:auto}
+a{color:var(--accent);text-underline-offset:.24em}
+:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+header,nav,.brand,footer,.under{display:flex;align-items:center;gap:16px}
+header,footer,.under{justify-content:space-between}
+header{border-bottom:1px solid var(--line);padding:16px 0;flex-wrap:wrap}
+.brand{font-weight:700;letter-spacing:-.03em;gap:12px;font-size:clamp(16px,1.6vw,22px);text-decoration:none;color:white}
+.brand img{border-radius:25%}
+nav{font-size:15px;gap:20px;flex-shrink:0}
+nav a{color:var(--sub);text-decoration:none;padding:6px 0}
+nav a[aria-current]{border-bottom:2px solid var(--accent);color:white}
+nav a:hover{color:var(--accent)}
+h1{font-size:clamp(27px,3.2vw,47px);line-height:1.17;letter-spacing:-.035em;margin:26px 0 10px;text-wrap:balance}
+p{margin:0}
+.lead{font-size:clamp(16px,1.25vw,19px);color:var(--sub);text-wrap:pretty}
+.watch{margin-top:23px;display:grid;grid-template-columns:minmax(0,1fr) clamp(274px,24vw,356px);gap:clamp(20px,2.6vw,42px);align-items:start}
+.caption{margin:14px 0 0;font-weight:500;color:#f1f4ff;font-size:clamp(16px,1.2vw,18px);min-height:3.1em;line-height:1.55}
+video{display:block;width:100%;height:auto;aspect-ratio:10/7;background:#090b22;outline:1px solid var(--line);border-radius:10px}
+.under,footer{font-size:14px;line-height:1.6;color:var(--sub);flex-wrap:wrap}
+.under{margin-top:10px;gap:8px}
+h2{font-size:22px;letter-spacing:-.02em;margin:0 0 12px}
+aside h2{font-size:15px;color:var(--sub);font-weight:600}
+button{font:inherit;font-weight:500;color:var(--ink);display:flex;align-items:center;gap:17px;text-align:left;border:0;border-top:1px solid var(--line);background:transparent;width:100%;min-height:46px;padding:clamp(10px,1.15vw,17px) 9px;cursor:pointer}
+button:hover{background:#222947}
+button[aria-current]{color:var(--accent);background:#1f2b49;box-shadow:inset 3px 0 var(--accent)}
+time{font:14px ui-monospace,Consolas,monospace;color:#b2bbff}
+button[aria-current] time{color:inherit}
+.note{color:var(--sub);font-size:14px;margin-top:15px}
+.detail{border-block:1px solid var(--line);margin-top:34px;padding:32px 0;display:grid;grid-template-columns:auto 1fr 1fr;gap:clamp(18px,3vw,48px);align-items:center}
+.detail img{display:block;border-radius:12px}
+.detail p{color:var(--sub);max-width:51ch;line-height:1.75}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px}
+th,td{border-bottom:1px solid var(--line);text-align:left;padding:9px 6px}
+th{color:var(--sub);font-weight:500}
+th:last-child,td:last-child{text-align:right}
+td:nth-child(2){color:#b6c6ff}
+tr:first-child td:nth-child(2){color:#ffb6ba}
+footer{padding:20px 0 36px}
+@media(max-width:1030px){
+.watch{grid-template-columns:1fr}
+.chapters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:22px}
+.detail{grid-template-columns:auto 1fr}
+table{grid-column:1/-1}
+}
+@media(max-width:630px){
+header,main,footer{width:91%}
+header{gap:9px;padding:12px 0 6px}
+.brand img{width:36px;height:36px}
+nav{width:100%;font-size:14px}
+nav a:last-child{margin-left:auto}
+h1{margin-top:21px}
+.watch{margin-top:16px;gap:20px}
+.chapters{grid-template-columns:1fr}
+.detail{gap:14px;align-items:start;margin-top:18px;padding:20px 0}
+.caption{min-height:4.65em}
+.detail img{width:64px;height:64px}
+.detail h2{font-size:19px}
+.detail p,table{font-size:14px}
+button{min-height:48px}
+}
+</style>
+</head>
+<body>
+<header>
+<a class="brand" href="https://github.com/microtaro/llm-agents-for-VisionModel"><img src="media/visionmodel.png" width="46" height="46" alt="">LLM Agents for VisionModel</a>
+<nav aria-label="Language / 言語"><a href="#en" hreflang="en">English</a><a href="#ja" hreflang="ja">日本語</a><a href="https://github.com/microtaro/llm-agents-for-VisionModel">GitHub ↗</a></nav>
+</header>
+<main>
+<h1><span lang="en">30 out of 30 correct. Ready to deploy?</span><span lang="ja">30枚すべて正解。もう現場で使える？</span></h1>
+<p class="lead"><span lang="en">Watch a model learn to classify indicator lights, then see what the AI agent checks before recommending a rollout.</span><span lang="ja">表示灯の色を学ぶ画像モデル。学習途中の予測を比べ、現場で使えるかAIに聞きました。</span></p>
+<div class="watch">
+<div>
+<video controls playsinline muted preload="metadata" width="1440" height="1008" poster="media/poster.en.jpg" src="demo.en.mp4" aria-label="Indicator light experiment"></video>
+<p class="caption"></p>
+<div class="under"><span><span lang="en">1 min 02 s · On-screen captions · No audio</span><span lang="ja">1分02秒 · 字幕付き · 音声なし</span></span><a id="download" href="demo.en.mp4" download><span lang="en">Download MP4</span><span lang="ja">MP4を保存</span></a></div>
+<p class="note"><span lang="en">Recorded in the app using a completed CPU trial. The English version translates the saved Japanese experiment and conversation. Measurements are unchanged.</span><span lang="ja">CPUで実行済みの試行をアプリで開いて収録しました。英語版は保存済みの実験文と会話を英訳しています。測定値は両言語で共通です。</span></p>
+</div>
+<aside>
+<h2><span lang="en">Jump to a scene</span><span lang="ja">場面を選んで再生</span></h2>
+<div class="chapters">
+<button type="button" data-time="0"><time datetime="PT0S">0:00</time><span lang="en">Training images</span><span lang="ja">学習画像</span></button>
+<button type="button" data-time="4"><time datetime="PT4S">0:04</time><span lang="en">Goal and budget</span><span lang="ja">目標と実行予算</span></button>
+<button type="button" data-time="8"><time datetime="PT8S">0:08</time><span lang="en">Inside the model</span><span lang="ja">モデルの構造</span></button>
+<button type="button" data-time="12"><time datetime="PT12S">0:12</time><span lang="en">Follow one trial</span><span lang="ja">学習と評価の流れ</span></button>
+<button type="button" data-time="24"><time datetime="PT24S">0:24</time><span lang="en">Read the curve</span><span lang="ja">学習曲線を読む</span></button>
+<button type="button" data-time="33"><time datetime="PT33S">0:33</time><span lang="en">Find the dim light</span><span lang="ja">暗い表示灯を探す</span></button>
+<button type="button" data-time="37"><time datetime="PT37S">0:37</time><span lang="en">Compare predictions</span><span lang="ja">途中の予測を比べる</span></button>
+<button type="button" data-time="47"><time datetime="PT47S">0:47</time><span lang="en">Ask about deployment</span><span lang="ja">現場で使えるか聞く</span></button>
+<button type="button" data-time="56"><time datetime="PT56S">0:56</time><span lang="en">What to check next</span><span lang="ja">次に確かめること</span></button>
+</div>
+</aside>
+</div>
+<section class="detail">
+<img src="media/blue.png" width="120" height="120" alt="">
+<div><h2><span lang="en">When did the prediction change?</span><span lang="ja">いつ青を見分けた？</span></h2>
+<p><span lang="en">By step 4, blue was the most likely color for this dim light. All 30 selection images were synthetic. The agent recommends checking real photos in different lighting.</span><span lang="ja">この暗い表示灯は、ステップ4の時点で青の確率が3色の中で最も高くなっています。比較用の30枚はすべて合成画像です。AIは照明の違う現場写真での確認を勧めました。</span></p></div>
+<table><thead><tr><th><span lang="en">Step</span><span lang="ja">ステップ</span></th><th><span lang="en">Prediction</span><span lang="ja">予測</span></th><th><span lang="en">Probability of blue</span><span lang="ja">青の確率</span></th></tr></thead>
+<tbody>
+<tr><td>0</td><td><span lang="en">Red</span><span lang="ja">赤</span></td><td>0.135</td></tr>
+<tr><td>4</td><td><span lang="en">Blue</span><span lang="ja">青</span></td><td>0.373</td></tr>
+<tr><td>24</td><td><span lang="en">Blue</span><span lang="ja">青</span></td><td>0.476</td></tr>
+</tbody></table>
+</section>
+</main>
+<footer><span lang="en">Development preview v0.1.0 · Linux only</span><span lang="ja">開発版 v0.1.0 · Linux のみ対応</span><a id="guide" href="https://github.com/microtaro/llm-agents-for-VisionModel/blob/main/README.md"><span lang="en">Installation and example data on GitHub ↗</span><span lang="ja">起動手順とサンプルをGitHubで見る ↗</span></a></footer>
+<script>
+const video = document.querySelector("video")
+const scenes = [...document.querySelectorAll("[data-time]")]
+const langs = document.querySelectorAll("[hreflang]")
+const captions = [
+  [0,"Can a model tell red, green and blue indicator lights apart?","赤・緑・青の表示灯を、画像モデルで見分けられるでしょうか。"],
+  [4,"Set a 90% accuracy target and a budget of one CPU run.","目標は正解率90%以上。CPUで学習する回数は1回に絞ります。"],
+  [8,"This tiny model averages the image colors. It learns just 12 parameters.","画像全体の平均色から判定します。学習するパラメーターは12個です。"],
+  [12,"Trace the steps from training images to a scored prediction.","どの画像で学び、どう予測して採点したかをたどります。"],
+  [16,"Of 72 training images, 66 train the model and 6 are held out.","学習用の72枚のうち、66枚で学習し、6枚は確認用に残しました。"],
+  [20,"Open the training step to see how accuracy changed.","「学習」を開くと、学習前から最終ステップまでの変化がわかります。"],
+  [24,"Accuracy on the 30 selection images rose from 33.33% to 100%.","比較用30枚の正解率は、学習前の33.33%から100%に上がりました。"],
+  [29,"Select step 4. The model already gets all 30 images right.","ステップ4を選びます。この時点ですでに30枚すべて正解しています。"],
+  [33,"Open the gallery. Look at the dim blue light in the first row.","ギャラリーの1行目にある、暗い青の表示灯を見てみましょう。"],
+  [37,"Before training it said red. At step 24 it correctly predicts blue.","学習前の予測は赤。ステップ24では正しく青と判定しています。"],
+  [42,"Add step 4. The prediction is already blue, with probability 0.373.","ステップ4の予測も並べます。青の確率は0.373で、すでに正解です。"],
+  [47,"The model beat the target. Is it ready for the factory?","目標の90%を超えました。もう現場で使っても大丈夫でしょうか。"],
+  [51,"The agent checked the training samples. All of them are synthetic.","AIが確認した学習画像は、すべて合成画像でした。"],
+  [56,"Check the error rate on real photos under different lighting.","照明や背景を変えた現場の写真で、色ごとの誤判定率を調べましょう。"]
+]
+const line = document.querySelector(".caption")
+const highlight = () => {
+  const cue = captions.findLast(([s]) => s <= video.currentTime)
+  const caption = cue[document.documentElement.lang === "ja" ? 2 : 1]
+  if (line.textContent !== caption) line.textContent = caption
+  const active = scenes.findLast(b => Number(b.dataset.time) <= video.currentTime)
+  for (const button of scenes) {
+    if (button === active) button.setAttribute("aria-current", "step")
+    else button.removeAttribute("aria-current")
+  }
+}
+function play() {
+  video.play().catch(() => video.focus({preventScroll: true}))
+}
+function language() {
+  const ja = location.hash === "#ja"
+  const lang = ja ? "ja" : "en"
+  document.documentElement.lang = lang
+  document.title = (ja ? "表示灯の色を見分ける" : "Classify indicator lights") + " · LLM Agents for VisionModel"
+  for (const link of langs) {
+    if (link.hreflang === lang) link.setAttribute("aria-current", "page")
+    else link.removeAttribute("aria-current")
+  }
+  const source = "demo." + lang + ".mp4"
+  document.querySelector("#guide").href = "https://github.com/microtaro/llm-agents-for-VisionModel/blob/main/" + (ja ? "README.ja.md" : "README.md")
+  document.querySelector("#download").href = source
+  video.setAttribute("aria-label", ja ? "表示灯の色を見分ける実験" : "Indicator light experiment")
+  if (video.getAttribute("src") !== source) {
+    const time = video.currentTime
+    const resume = !video.paused
+    video.poster = "media/poster." + lang + ".jpg"
+    video.src = source
+    video.currentTime = time
+    if (resume) play()
+  }
+}
+for (const button of scenes) {
+  button.addEventListener("click", () => {
+    video.currentTime = Number(button.dataset.time)
+    if (video.getBoundingClientRect().top < 0) video.scrollIntoView({block:"start"})
+    play()
+  })
+}
+video.addEventListener("loadedmetadata", highlight)
+video.addEventListener("timeupdate", highlight)
+window.addEventListener("hashchange", language)
+language()
+highlight()
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) play()
+</script>
+</body>
+</html>

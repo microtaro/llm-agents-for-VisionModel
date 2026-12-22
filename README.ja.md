@@ -20,6 +20,14 @@
 | [特徴抽出](docs/models.ja.md#特徴抽出器の使い分け) | DINOv3、SigLIP 2 |
 | [文字認識（OCR）](docs/models.ja.md#文字の読み取り) | PP-OCRv6、GLM-OCR |
 
+**同じ画像で歩行者の検出結果を比べられます。** 左から、正解の枠を付けた入力画像、SAM 3（試行1）、RF-DETR-Seg XXLarge（試行2）です。
+
+[![SAM 3 と RF-DETR-Seg XXLarge が歩行者と判定した領域を並べたアプリの画面](docs/media/pedestrians.ja.png)](docs/media/pedestrians.ja.png)
+
+入力にはAIで生成した街路の画像を使いました。両モデルとも追加学習なしで4人を検出しました。手前の黒いリュックに注目すると、人物と判定した範囲（緑色）の違いが分かります。
+
+**MobileNetV3 Small の微調整**では、[モデルの層構成](docs/media/mobilenet-v3-small-model.ja.png)と、表示灯の画像30枚で測った[正解率の推移](docs/media/mobilenet-v3-small-curve.ja.png)を確認できます。
+
 > 実験の目標例　「正解率を落とさずに、このPCで画像1枚の推論にかかる時間を短くしたい」
 
 たとえば、LLMが「入力画像を小さくしても正解率を保てるのでは」と考えたとします。報告からその試行を開くと、変更前後の推論時間と正解率を比べ、LLMが調べたのと同じ画像で予測の違いを確認できます。

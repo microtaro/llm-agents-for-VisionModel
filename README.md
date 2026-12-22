@@ -20,6 +20,14 @@ The **experiment ontology** links plans, hypotheses, trials, evaluations and dec
 | [Feature extraction](docs/models.md#feature-extractors) | DINOv3, SigLIP 2 |
 | [OCR](docs/models.md#reading-text) | PP-OCRv6, GLM-OCR |
 
+**Compare pedestrian masks on the same image.** From left to right, the app shows the reference boxes, SAM 3 (trial 1) and RF-DETR-Seg XXLarge (trial 2).
+
+[![Screenshot of the app comparing the pedestrian masks from SAM 3 and RF-DETR-Seg XXLarge](docs/media/pedestrians.en.png)](docs/media/pedestrians.en.png)
+
+Both models found all four pedestrians in this AI-generated image without fine-tuning. Look at the black backpack in the foreground. The green mask from RF-DETR-Seg covers more of it than the mask from SAM 3.
+
+**Fine-tune MobileNetV3 Small.** Inspect [the model layers](docs/media/mobilenet-v3-small-model.en.png) and [how accuracy changed](docs/media/mobilenet-v3-small-curve.en.png) on the same 30 indicator light images.
+
 > Example goal · “Can we reduce inference time per image on this PC without losing accuracy?”
 
 Suppose the agent tries smaller input images. From the report, open that trial to compare inference time and accuracy with the original. You can inspect the same images the agent used to see which predictions changed.

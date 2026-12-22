@@ -34,6 +34,18 @@ p{margin:0}
 .catalog dd{margin:2px 0 0;font-weight:600}
 .catalog dd span{white-space:nowrap}
 .catalog p{font-size:14px;color:var(--sub)}
+.pedestrians{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(285px,1fr);gap:clamp(20px,2.4vw,38px);align-items:center;border-bottom:1px solid var(--line);padding:2px 0 23px}
+.pedestrians figure{margin:0;min-width:0}
+.pedestrians figcaption{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;align-items:end;margin-bottom:7px;line-height:1.35;font-size:clamp(13px,1.2vw,18px);font-weight:650}
+.pedestrians figcaption span:first-child{color:var(--sub)}
+.pedestrians img{display:block;width:100%;height:auto;border-radius:6px}
+.pedestrians p{color:var(--sub);line-height:1.6;text-wrap:pretty}
+@media(max-width:980px){
+.pedestrians{grid-template-columns:minmax(0,1fr);gap:14px}
+.pedestrians h2{font-size:20px;margin-bottom:6px}
+.pedestrians p{font-size:15px}
+.pedestrians figcaption{font-size:clamp(11px,2.5vw,16px)}
+}
 .goal{margin:20px 0 12px;border-left:3px solid var(--accent);padding:2px 0 2px 17px}
 .goal h2{margin:0 0 4px;color:var(--accent);font-size:15px;letter-spacing:0}
 .goal p{font-size:clamp(18px,1.48vw,22px);font-weight:600;line-height:1.42;text-wrap:pretty}
@@ -138,6 +150,17 @@ button{min-height:48px}
 </dl>
 <p><span lang="en">The app downloads pretrained weights as needed.</span><span lang="ja">学習済みの重みは必要なときにダウンロードします。</span></p>
 </section>
+<section class="pedestrians">
+<figure>
+<figcaption><span><span lang="en">Input</span><span lang="ja">入力画像</span></span><span>SAM 3</span><span>RF-DETR-Seg XXLarge</span></figcaption>
+<a lang="en" href="media/pedestrians.en.png"><img width="1419" height="549" src="media/pedestrians.en.png" alt="Reference boxes and the pedestrian masks from SAM 3 and RF-DETR-Seg XXLarge. Open full size."></a>
+<a lang="ja" href="media/pedestrians.ja.png"><img width="1419" height="549" src="media/pedestrians.ja.png" alt="正解の枠を付けた入力画像と、SAM 3 と RF-DETR-Seg XXLarge が歩行者と判定した領域。原寸で開く。"></a>
+</figure>
+<div>
+<h2><span lang="en">Compare pedestrian masks</span><span lang="ja">歩行者の検出結果を比べる</span></h2>
+<p><span lang="en">Both models found all four pedestrians in this AI-generated image without fine-tuning. Look at the black backpack in the foreground. The green mask from RF-DETR-Seg covers more of it than the mask from SAM 3.</span><span lang="ja">入力にはAIで生成した街路の画像を使いました。両モデルとも追加学習なしで4人を検出しました。手前の黒いリュックに注目すると、人物と判定した範囲（緑色）の違いが分かります。</span></p>
+</div>
+</section>
 <section class="goal">
 <h2><span lang="en">Example experiment</span><span lang="ja">実験の目標例</span></h2>
 <p><span lang="en">Can we cut inference time per image without losing accuracy?</span><span lang="ja">正解率を落とさずに、画像1枚の推論時間を短くできるか？</span></p>
@@ -152,6 +175,8 @@ button{min-height:48px}
 <h2><span lang="en">Which layers should learn?</span><span lang="ja">どの層まで学習させるか</span></h2>
 <p><span lang="en">We replaced the classifier with a three-color output layer and trained it on synthetic indicator lights. In a second trial we also let the last feature block learn. Both trials started from the same pretrained weights.</span><span lang="ja">合成した表示灯の画像で、分類部分を3色用に交換して学習しました。2回目は、その手前で画像の特徴を取り出す最後のブロックも学習対象にしました。どちらも同じ学習済みの重みから始めています。</span></p>
 <p><span lang="en">The first trial finished with 28 correct out of 30. The second peaked at 29 and finished with 27. Both runs used a script on CPU. The final test remains unscored.</span><span lang="ja">1回目は最後に30枚中28枚正解。2回目は途中で29枚正解し、最後は27枚に下がりました。両方ともCPUでスクリプトから実行し、最終テストは採点していません。</span></p>
+<p lang="en"><a href="media/mobilenet-v3-small-model.en.png">Model layers ↗</a> · <a href="media/mobilenet-v3-small-curve.en.png">Learning curves ↗</a></p>
+<p lang="ja"><a href="media/mobilenet-v3-small-model.ja.png">モデルの層構成 ↗</a> · <a href="media/mobilenet-v3-small-curve.ja.png">学習曲線 ↗</a></p>
 <a lang="en" href="https://github.com/microtaro/llm-agents-for-VisionModel/blob/main/docs/models.md#choosing-a-model">See the prompt and code change ↗</a>
 <a lang="ja" href="https://github.com/microtaro/llm-agents-for-VisionModel/blob/main/docs/models.ja.md#モデルの選び方">AIへの依頼例とコードの変更を見る ↗</a>
 </div>

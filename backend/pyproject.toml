@@ -1,6 +1,6 @@
 [project]
 name = "modelloop"
-version = "0.1.1"
+version = "0.1.2"
 description = "llm-agents-for-VisionModel: train, evaluate and fix image models automatically"
 requires-python = ">=3.12"
 dependencies = [

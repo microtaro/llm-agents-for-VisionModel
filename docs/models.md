@@ -2,7 +2,7 @@
 
 # Choosing, training and improving pretrained models
 
-The model shelf in preview v0.1.1 starts with **78 vision models and components**. Pick a task to find the model IDs and weights you can use in a plan.
+The model shelf in preview v0.1.2 starts with **78 vision models and components**. Pick a task to find the model IDs and weights you can use in a plan.
 
 | What should the model do? | Models and components | Examples |
 | --- | --- | --- |

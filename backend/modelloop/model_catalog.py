@@ -17,6 +17,8 @@ from pathlib import Path
 CLAUDE_MODELS = {
     "claude-opus-5-5": "Claude Opus 5.5",
     "claude-sonnet-5-5": "Claude Sonnet 5.5",
+    "claude-opus-5-6": "Claude Opus 5.6",
+    "claude-sonnet-5-6": "Claude Sonnet 5.6",
     "claude-haiku-5-5": "Claude Haiku 5.5",
 }
 
@@ -33,11 +35,11 @@ def claude_models():
             "display_name": name,
             "efforts": ["low", "medium", "high", "xhigh", "max"],
             "default_effort": "medium",
-            # Claude Code's fast mode is for Opus only.
+            # On the Anthropic API, an explicit Opus 5.6 runs at standard speed.
             "speeds": [
                 {"id": "fast", "name": "Fast", "description": "Claude Code fast mode"}
             ]
-            if "opus" in model
+            if model == "claude-opus-5-5"
             else [],
         }
         for model, name in CLAUDE_MODELS.items()
@@ -120,7 +122,7 @@ API_RATES = {
 }
 
 # Claude Standard prices per version (checked on its date). Keep old versions for replay.
-CLAUDE_PRICE_VERSION = "anthropic-api-2026-10-08"
+CLAUDE_PRICE_VERSION = "anthropic-api-2026-12-23"
 CLAUDE_PRICE_URL = "https://platform.claude.com/docs/en/about-claude/pricing"
 _CLAUDE_OPUS_5_5 = {
     "input": "4",
@@ -141,7 +143,7 @@ CLAUDE_RATES = {
             "cache_write_1h": "4",
         },
     },
-    CLAUDE_PRICE_VERSION: {
+    "anthropic-api-2026-10-08": {
         "claude-opus-5-5": _CLAUDE_OPUS_5_5,
         "claude-sonnet-5-5": {
             "input": "2",
@@ -162,4 +164,11 @@ CLAUDE_RATES = {
             "prompt_up_to": "100000",
         },
     },
+}
+# Both 5.6 models retain the corresponding 5.5 standard and cache rates.
+_CLAUDE_2026_10_08 = CLAUDE_RATES["anthropic-api-2026-10-08"]
+CLAUDE_RATES[CLAUDE_PRICE_VERSION] = {
+    **_CLAUDE_2026_10_08,
+    "claude-opus-5-6": _CLAUDE_2026_10_08["claude-opus-5-5"],
+    "claude-sonnet-5-6": _CLAUDE_2026_10_08["claude-sonnet-5-5"],
 }

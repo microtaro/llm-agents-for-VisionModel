@@ -6,7 +6,7 @@
 
 **Train, evaluate and improve existing vision models on your own images with AI agents.**
 
-**Linux only · v0.1.1 preview** · [Run locally](#run-locally) · [Video](#video) · [Use your own images](#use-your-own-images)
+**Linux only · v0.1.2 preview** · [Run locally](#run-locally) · [Video](#video) · [Use your own images](#use-your-own-images)
 
 This early preview may contain bugs. We’re continuing to fix issues and improve features.
 
@@ -108,6 +108,8 @@ All 30 selection images were synthetic. The 15 final test images were left untou
 The interface opens in English. In **Settings → Language**, choose **日本語** to switch immediately. The browser remembers your choice. [Watch the language switch](docs/media/language.gif).
 
 To work with an agent, install and sign in to Codex CLI or Claude Code on the same machine. Choose the agent’s language model in **Settings**. Choose the vision model to train in the experiment’s **Plan**. Requests can include images, prompts and document excerpts. Check what you can share with your provider. Model weights may require separate downloads and acceptance of the provider’s terms.
+
+In **Settings**, you can select [Claude Opus 5.6](https://platform.claude.com/docs/en/models/opus-5-6/overview) or [Claude Sonnet 5.6](https://platform.claude.com/docs/en/models/sonnet-5-6/overview) with Claude Code. The cost estimate uses standard API rates for input, output, cache reads and cache writes. Your subscription charges may differ.
 
 ## Try the example
 

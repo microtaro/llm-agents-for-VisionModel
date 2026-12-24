@@ -3,6 +3,7 @@ at /. Written as annotation's agent_app/app.py."""
 
 import asyncio
 from contextlib import asynccontextmanager
+from pathlib import Path
 from urllib.parse import urlsplit
 
 from fastapi import FastAPI, Request
@@ -32,6 +33,24 @@ from .settings import router as settings_router
 from .thoughts import router as thoughts_router
 from .training import Training
 from .turns import router as turns_router
+
+# Module scripts must load even when the host maps .js to text/plain.
+_SCREEN_TYPES = {
+    ".html": "text/html",
+    ".js": "text/javascript",
+    ".mjs": "text/javascript",
+    ".css": "text/css",
+    ".png": "image/png",
+}
+
+
+class ScreenAssets(StaticFiles):
+    def file_response(self, full_path, stat_result, scope, status_code=200):
+        response = super().file_response(full_path, stat_result, scope, status_code)
+        media_type = _SCREEN_TYPES.get(Path(full_path).suffix.lower())
+        if media_type and isinstance(response, FileResponse):
+            response.headers["content-type"] = media_type
+        return response
 
 
 def _names_this_machine(place):
@@ -189,7 +208,7 @@ def create_app(db_path=None, backbones=None):
         return {"ok": True, "app": "modelloop", "folder": str(APP)}
 
     if (UI_DIST / "index.html").is_file():
-        app.mount("/assets", StaticFiles(directory=UI_DIST / "assets"), name="assets")
+        app.mount("/assets", ScreenAssets(directory=UI_DIST / "assets"), name="assets")
 
         @app.get("/{path:path}", include_in_schema=False)
         def serve_screen(path: str):
@@ -198,9 +217,11 @@ def create_app(db_path=None, backbones=None):
                 return JSONResponse(errors.body("not_found", "No such endpoint"), 404)
             # A file of the built screen's top (the page's mark), never one outside it.
             found = (UI_DIST / path).resolve()
-            if found.parent == UI_DIST.resolve() and found.is_file():
-                return FileResponse(found)
-            return FileResponse(UI_DIST / "index.html")
+            if found.parent != UI_DIST.resolve() or not found.is_file():
+                found = UI_DIST / "index.html"
+            return FileResponse(
+                found, media_type=_SCREEN_TYPES.get(found.suffix.lower())
+            )
     else:
 
         @app.get("/", include_in_schema=False)

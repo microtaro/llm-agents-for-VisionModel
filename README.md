@@ -6,7 +6,7 @@
 
 **Train, evaluate and improve existing vision models on your own images with AI agents.**
 
-**Linux only · v0.1.4 preview** · [Run locally](#run-locally) · [Video](#video) · [Use your own images](#use-your-own-images)
+**Linux only · v0.1.5 preview** · [Run locally](#run-locally) · [Video](#video) · [Use your own images](#use-your-own-images)
 
 This early preview may contain bugs. We’re continuing to fix issues and improve features.
 
@@ -97,9 +97,11 @@ All 30 selection images were synthetic. The 15 final test images were left untou
 ## Run locally
 
 1. Use Linux with [uv](https://docs.astral.sh/uv/) and [Bubblewrap](https://github.com/containers/bubblewrap) (`bwrap`). Your account must be able to create user namespaces. This preview uses CPU builds of PyTorch and torchvision. The interface is prebuilt.
-2. Choose **Code → Download ZIP** on GitHub. Extract the whole archive into a writable folder. From the repository root, run
+2. Install Git and run these commands in a writable directory.
 
    ```sh
+   git clone https://github.com/microtaro/llm-agents-for-VisionModel.git
+   cd llm-agents-for-VisionModel
    sh start.sh
    ```
 
@@ -110,6 +112,17 @@ The interface opens in English. In **Settings → Language**, choose **日本語
 To work with an agent, install and sign in to Codex CLI or Claude Code on the same machine. Choose the agent’s language model in **Settings**. Choose the vision model to train in the experiment’s **Plan**. Requests can include images, prompts and document excerpts. Check what you can share with your provider. Model weights may require separate downloads and acceptance of the provider’s terms.
 
 In **Settings**, you can select [Claude Opus 5.6](https://platform.claude.com/docs/en/models/opus-5-6/overview) or [Claude Sonnet 5.6](https://platform.claude.com/docs/en/models/sonnet-5-6/overview) with Claude Code. The cost estimate uses standard API rates for input, output, cache reads and cache writes. Your subscription charges may differ.
+
+### Update
+
+Wait for active jobs to finish, quit the app and back up `var/`. Run these commands in the `llm-agents-for-VisionModel` directory you cloned.
+
+```sh
+git pull --ff-only
+sh start.sh
+```
+
+If your old folder has no `.git` directory, clone the repository in a new location. To keep your records, copy the old `var/` directory into the root of the new clone before the first launch.
 
 ## Try the example
 

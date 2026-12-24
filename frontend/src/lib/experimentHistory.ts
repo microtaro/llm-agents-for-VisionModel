@@ -27,10 +27,13 @@ export function changeText({ field, before, after }: PlanRow) {
   return a === b ? undefined : { a, b };
 }
 
-export function planHeadline({ action, plan, changes, box }: Extract<Milestone, { kind: "plan" }>) {
+export function planHeadline(
+  { action, plan, changes, box }: Extract<Milestone, { kind: "plan" }>,
+  version: (id: number) => number | string = (id) => id,
+) {
   if (action === "initial") return plan.content.goal;
   if (action === "start" || action === "resume")
-    return box?.title || t("versions.plan", { id: plan.id });
+    return box?.title || t("versions.plan", { id: version(plan.id) });
   return revisionText(plan, changes);
 }
 

@@ -47,6 +47,7 @@ export interface PicturePair {
   regions?: { added: Region; removed: Region };
 }
 export interface Example {
+  name: string;
   sha: string;
   before: number;
   after: number;

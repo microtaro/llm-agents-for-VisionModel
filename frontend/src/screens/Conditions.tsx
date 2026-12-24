@@ -10,7 +10,7 @@ import { metricName } from "./TrialComparison";
 const sign = { gt: ">", ge: "≥", lt: "<", le: "≤", eq: "=" };
 function amount(rule: Condition, value: number | null) {
   if (value == null) return "—";
-  return rule.measure === "score" && Number(value.toFixed(4)) === value
+  return rule.measure === "score" || rule.measure === "paired_gain"
     ? value.toFixed(4)
     : String(value);
 }
@@ -20,7 +20,7 @@ function threshold(rule: Condition) {
     return (
       sign[rule.op] +
       " " +
-      (rule.value ? t("condition.larger", { repeat, value: rule.value }) : repeat)
+      (rule.value ? t("condition.larger", { repeat, value: amount(rule, rule.value) }) : repeat)
     );
   }
   return sign[rule.op] + " " + amount(rule, rule.value);
@@ -31,7 +31,7 @@ export function ConditionsBrief({ checks }: { checks: Condition[] }) {
     <div className="col-span-2 flex flex-wrap gap-1 text-xs tabular-nums">
       {checks.map((c) => (
         <span key={c.measure} className="rounded border border-line bg-surface px-1.5 py-0.5">
-          {t(`condition.${c.measure}`)} <b>{threshold(c)}</b>
+          {t(`condition.${c.measure}`)} <b title={String(c.value)}>{threshold(c)}</b>
         </span>
       ))}
     </div>
@@ -46,7 +46,7 @@ function Reading({ rule }: { rule: ConditionResult }) {
   return (
     <span
       className="inline-flex flex-wrap items-center justify-end gap-0.5 font-semibold"
-      title={label}
+      title={label + " · " + String(rule.actual)}
     >
       {amount(rule, rule.actual)}
       <Icon
@@ -87,7 +87,7 @@ export function PairResults({
       data-state={rule?.state}
     >
       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-        <b>
+        <b title={rule && String(rule.value)}>
           {t("condition.paired_gain")} {rule && threshold(rule)}
         </b>
         <span className="text-muted-foreground">{metricName(metric)}</span>
@@ -355,7 +355,12 @@ export function Conditions({
                       {amount(c, c.before)}
                     </td>
                   )}
-                  <td className="bg-sheet px-1 font-semibold whitespace-nowrap">{threshold(c)}</td>
+                  <td
+                    title={String(c.value)}
+                    className="bg-sheet px-1 font-semibold whitespace-nowrap"
+                  >
+                    {threshold(c)}
+                  </td>
                   {!untried && (
                     <td
                       className="pl-1"

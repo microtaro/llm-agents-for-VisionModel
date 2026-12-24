@@ -155,14 +155,14 @@ export function NowView({
         {summary ? (
           <>
             <span className="inline-flex items-center gap-1.5 text-small font-semibold">
-              <span className="size-2.5 rounded-sm bg-processing" aria-hidden />
+              <span className="size-2.5 rounded-sm bg-muted-foreground" aria-hidden />
               {t("summary.stopped")}
             </span>
             {budget.runs != null && budget.runs > 0 && (
               <div className="flex items-center gap-1.5 text-small tabular-nums">
                 <span aria-hidden className="h-1.5 w-20 overflow-hidden rounded-full bg-track">
                   <span
-                    className="block h-full bg-processing"
+                    className="block h-full bg-muted-foreground"
                     style={{ width: `${Math.min(100, (budget.used / budget.runs) * 100)}%` }}
                   />
                 </span>

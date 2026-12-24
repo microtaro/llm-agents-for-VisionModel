@@ -35,6 +35,13 @@ def _dumped(value):
     return json.dumps(value, ensure_ascii=False)
 
 
+class AnswerTimeout(TimeoutError):
+    def __init__(self, message, code, seconds):
+        super().__init__(message)
+        self.code = code
+        self.seconds = seconds
+
+
 class Resident:
     """One worker's CLI for one chat, answering one turn at a time."""
 
@@ -192,12 +199,16 @@ class Resident:
                     found = await asyncio.wait_for(self.lines.get(), max(wait, 0.01))
                 except TimeoutError:
                     if time.monotonic() >= end:
-                        raise TimeoutError(
-                            f"Exceeded the time limit ({limit} s)."
+                        raise AnswerTimeout(
+                            f"Exceeded the time limit ({limit} s).",
+                            "answer_timeout",
+                            limit,
                         ) from None
                     if stall and time.monotonic() - self.last_output >= stall:
-                        raise TimeoutError(
-                            f"The CLI wrote nothing for {stall} s; stopped."
+                        raise AnswerTimeout(
+                            f"The CLI wrote nothing for {stall} s; stopped.",
+                            "answer_stalled",
+                            stall,
                         ) from None
                     continue
                 if found is ENDED:

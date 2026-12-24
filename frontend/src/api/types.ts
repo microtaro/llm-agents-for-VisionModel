@@ -5,6 +5,8 @@ import type { ShelfState } from "@/lib/shelf";
 /** What waits for the person in one place: the library (no experiment) or an experiment, every
  * worker's together. */
 export interface TurnPlace {
+  number?: number | null;
+  pending?: PendingReply[];
   experiment_id: string | null;
   name: string | null;
   boxes: number;
@@ -556,6 +558,7 @@ export interface AgentEvent {
 
 /** One of a worker's chats, in its history (the latest first). */
 export interface AgentChat {
+  pending_question?: string | null;
   id: number;
   created_at: string;
   updated_at: string;
@@ -566,6 +569,8 @@ export interface AgentChat {
 
 /** One job of the server's line of work. */
 export interface Job {
+  chat_id?: number;
+  limit_seconds?: number;
   id: string;
   /** Its place: an experiment, or the library (null). */
   experiment_id: string | null;
@@ -589,6 +594,7 @@ export interface Job {
   said?: AgentEvent["kind"] | null;
   /** An answer going: its worker's tool calls going now and the tools of those done. */
   doing?: {
+    updated_at?: string;
     /** written: a call still being written (B4), how many characters and lines so far. */
     going: {
       tool: string;

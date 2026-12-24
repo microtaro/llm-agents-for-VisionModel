@@ -37,14 +37,11 @@ class GalleryWhere(Model):
     category: Literal[
         "all", "more", "fewer", "changed", "confidence", "same", "equal"
     ] = "all"
+    order: Literal["name", "errors"] = "name"
     offset: int = Field(0, ge=0)
 
 
 PAGE = 30
-
-
-def _name(row):
-    return (row.get("source") or {}).get("file_name") or row["sha256"][:10]
 
 
 def _coverage(rows, expected):
@@ -70,8 +67,15 @@ def _index(r, sides, w):
     rows = image_changes._rows(r, sides)
     if not rows:
         return {"missing": "incomplete_predictions"}
-    names = {row["sha256"]: _name(row) for row in r.raw.rows("val_select")}
-    ordered = sorted(rows, key=lambda row: (names[row["sha"]], row["sha"]))
+    names = image_changes.image_names(r)
+    ordered = sorted(
+        rows,
+        key=lambda row: (
+            -row["after"] if w.order == "errors" else 0,
+            names[row["sha"]],
+            row["sha"],
+        ),
+    )
     selected = [
         row
         for row in ordered
@@ -319,7 +323,10 @@ def _detail(r, sides, sha, *, final_only=False):
         for i, obj in enumerate(label["objects"]):
             targets = [f["result"]["boxes"][i] for f in drawn]
             scores = [t["found_at"] for t in targets]
-            if not any(v is not None for v in scores):
+            if (
+                not any(v is not None for v in scores)
+                and targets[-1]["mark"] != "missed"
+            ):
                 continue
             tracks.append(
                 {

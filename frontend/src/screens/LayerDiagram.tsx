@@ -1,3 +1,4 @@
+import { useScreenFocus } from "@/lib/screenFocus";
 // The two strips represent the recorded order of first use. Only a checked Linear
 // declaration gets a drawing of actual connections, scoped to that one layer.
 import { useMemo, useState } from "react";
@@ -164,6 +165,17 @@ export function LayerDiagram({
     after.find((l) => l.state !== "same") ??
     before.find((l) => l.state === "removed") ??
     after[0];
+  const source = active && before.includes(active) ? data.base : data.trial;
+  useScreenFocus(
+    pointed && active && source != null
+      ? {
+          kind: "layer",
+          title: t("side.layer", { trial: source, n: active.position ?? "", name: active.path }),
+          trial: source,
+          reference: active.path,
+        }
+      : undefined,
+  );
   if (!active || !(before[0]?.position || after[0]?.position)) return null;
   const old = before.includes(active);
   const rows = old ? before : after;

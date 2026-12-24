@@ -1,3 +1,5 @@
+import { useZoomHistory } from "@/lib/zoomHistory";
+import { MARK_STYLE } from "@/lib/judged";
 // One figure (the server's figures.py) drawn as its chart: the values made from the records, the
 // axes named by the dictionary's keys the server gives. A figure that cannot be made says why.
 // The basic figures of a tab (definition 10: the right's ②) are read together.
@@ -330,7 +332,7 @@ function ModelsTable({ figure }: { figure: Values }) {
         <thead>
           <tr className="border-b border-line text-left text-muted-foreground">
             <th className={cell}>{t("object.trial")}</th>
-            <th className={cell}>{t("trial.base")}</th>
+            <th className={cell}>{t("trial.changedFrom")}</th>
             {items.map((item) => (
               <th key={item} className={cell}>
                 {t(`plan.changeable.${item}`)}
@@ -500,7 +502,7 @@ function Mistakes({ experimentId, figure }: { experimentId: string; figure: Valu
   const [label, setLabel] = useState<string>("");
   const [size, setSize] = useState<string>("");
   const [start, setStart] = useState(0);
-  const [opened, setOpened] = useState<number | null>(null);
+  const [opened, setOpened] = useZoomHistory<number | null>(null);
   const asked = Boolean(label || size || start);
   const query = new URLSearchParams({ name: "trial_mistakes" });
   if (typeof figure.trial === "number") query.set("trial", String(figure.trial));
@@ -753,6 +755,16 @@ export function FigureView({
           series={series.map((s) => ({
             key: s.key,
             label: seriesLabel(name, s.key),
+            color:
+              name === "trial_found" || name === "trial_by_size"
+                ? s.key === "found"
+                  ? MARK_STYLE.hit.color
+                  : s.key === "missed"
+                    ? MARK_STYLE.missed.color
+                    : s.key === "extra"
+                      ? MARK_STYLE.wrong.color
+                      : undefined
+                : undefined,
             values: Object.fromEntries(s.points.map((p) => [said(String(p.x)), p.y])),
           }))}
           xLabel={axisText(x)}

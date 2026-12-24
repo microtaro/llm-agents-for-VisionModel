@@ -1,3 +1,4 @@
+import { useZoomHistory } from "@/lib/zoomHistory";
 import { Maximize2 } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { Dialog } from "@/components/ui/dialog";
@@ -58,7 +59,7 @@ export default function ExperimentChart(props: Props) {
   const [range, setRange] = useState<Range | null>(initialRange ?? null);
   const [hover, setHover] = useState<number | null>(null);
   const [drag, setDrag] = useState<{ from: number; to: number; at: number; moved: boolean }>();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useZoomHistory<boolean>(false);
   const clip = `chart-clip-${useId().replace(/[^\w-]/g, "")}`;
   const container = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(600);

@@ -1,3 +1,5 @@
+import { usePlanHistory } from "@/lib/planVersions";
+import { Retry } from "@/components/Retry";
 import { ReadingSection } from "./ReadingSection";
 import { reportedTrials, selectionSummary } from "@/lib/experimentReading";
 import { ResultBrief } from "./ResultBrief";
@@ -53,6 +55,7 @@ function ImageSummary({ desk: d }: { desk: Desk }) {
 }
 
 function Outcome({ desk: d, agreement }: { desk: Desk; agreement?: Plan["content"] }) {
+  const { version } = usePlanHistory();
   const report = d.report!,
     path = d.path;
   const details = useGallery(
@@ -77,11 +80,11 @@ function Outcome({ desk: d, agreement }: { desk: Desk; agreement?: Plan["content
               type: "plan",
               where: {},
               id: String(report.plan_id),
-              title: t("versions.plan", { id: report.plan_id }),
+              title: t("versions.plan", { id: version(report.plan_id) }),
             })
           }
         >
-          {t("versions.plan", { id: report.plan_id })}
+          {t("versions.plan", { id: version(report.plan_id) })}
           <ArrowUpRight className="size-4" />
         </Button>
       </div>
@@ -135,7 +138,7 @@ function Outcome({ desk: d, agreement }: { desk: Desk; agreement?: Plan["content
       )}
       {details.error && (
         <p role="alert" className="m-0 text-failed">
-          {errorText(details.error)}
+          {errorText(details.error)} <Retry />
         </p>
       )}
       {extra && Object.values(extra).some((items) => items.length) && (
@@ -146,6 +149,7 @@ function Outcome({ desk: d, agreement }: { desk: Desk; agreement?: Plan["content
 }
 
 export function ReportView({ desk: d }: { desk: Desk }) {
+  const { version } = usePlanHistory();
   const { route, report, trial, path } = d;
   const id = route.experimentId;
   const plan = useApi<Plan>(
@@ -190,13 +194,13 @@ export function ReportView({ desk: d }: { desk: Desk }) {
               type: "plan",
               where: {},
               id: String(report.plan_id),
-              title: t("versions.plan", { id: report.plan_id }),
+              title: t("versions.plan", { id: version(report.plan_id) }),
             },
             "visit",
           )
         }
       >
-        {t("trailRead.reportPlan", { id: report.plan_id })}
+        {t("trailRead.reportPlan", { id: version(report.plan_id) })}
         {agreement?.budget && " · " + planValueText("budget", agreement.budget)}
         <ArrowUpRight className="size-4 shrink-0" aria-hidden />
       </button>
@@ -214,7 +218,7 @@ export function ReportView({ desk: d }: { desk: Desk }) {
       {context}
       {plan.error && (
         <p className="text-failed" role="alert">
-          {errorText(plan.error)}
+          {errorText(plan.error)} <Retry />
         </p>
       )}
       <ResultBrief

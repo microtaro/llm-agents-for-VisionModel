@@ -54,7 +54,17 @@ export function ChatList({
       <Confirm
         open={asking !== null}
         title={asking ? t("side.chat.deleteTitle", { title: titleOf(asking) }) : ""}
-        message={asking ? t("side.chat.deleteBody", { title: titleOf(asking) }) : ""}
+        message={
+          asking
+            ? [
+                t("side.chat.deleteBody", { title: titleOf(asking) }),
+                asking.pending_question &&
+                  t("side.chat.pending", { question: asking.pending_question }),
+              ]
+                .filter(Boolean)
+                .join(" ")
+            : ""
+        }
         confirm={t("side.chat.delete")}
         destructive
         onConfirm={() => {

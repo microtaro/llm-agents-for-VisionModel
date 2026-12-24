@@ -1,3 +1,4 @@
+import { usePlanHistory } from "@/lib/planVersions";
 import { useEffect, type ReactNode } from "react";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -57,6 +58,7 @@ export function PageHeader({
   detail?: ReactNode;
   stages?: ReactNode;
 }) {
+  const { version } = usePlanHistory();
   useEscapeBack();
   const target = detailBackTarget();
   return (
@@ -76,7 +78,7 @@ export function PageHeader({
           <div
             className={`flex min-w-0 max-w-full flex-wrap items-center gap-x-3.5 gap-y-1 ${target ? "basis-full" : "ml-auto"}`}
           >
-            {target && <BackButton label={t("nav.return", { name: backTitle(target) })} />}
+            {target && <BackButton label={t("nav.return", { name: backTitle(target, version) })} />}
             {stages ? (
               <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-1.5 text-right text-body text-muted-foreground">
                 {detail}

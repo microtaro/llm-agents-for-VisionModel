@@ -6,7 +6,7 @@
 
 **Train, evaluate and improve existing vision models on your own images with AI agents.**
 
-**Linux only · v0.1.3 preview** · [Run locally](#run-locally) · [Video](#video) · [Use your own images](#use-your-own-images)
+**Linux only · v0.1.4 preview** · [Run locally](#run-locally) · [Video](#video) · [Use your own images](#use-your-own-images)
 
 This early preview may contain bugs. We’re continuing to fix issues and improve features.
 

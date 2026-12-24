@@ -1,3 +1,4 @@
+import { Retry } from "@/components/Retry";
 import {
   accountFor,
   citedPhoto,
@@ -233,13 +234,14 @@ export function SidePicker({ desk: d, side }: { desk: Desk; side: "left" | "righ
           {t("desk.subject")}
         </option>
       )}
-      {d.paths
+      {[...d.paths]
+        .reverse()
         .filter((p) =>
           left ? p.trial !== d.trial || !!d.against : !!d.trial || p.trial !== d.against,
         )
         .map((p) => (
           <option key={p.trial} value={p.trial}>
-            {nameOf(p)}
+            {nameOf(p)} {p.card.best && t("path.top")}
           </option>
         ))}
     </select>
@@ -278,7 +280,7 @@ export function ReadMessage({
   if (error)
     return (
       <p role="alert" className="text-failed">
-        {errorText(error)}
+        {errorText(error)} <Retry />
       </p>
     );
   if (!data)
@@ -476,6 +478,11 @@ export function Metrics({
         </>
       )}
       {cell(averaged ? t("path.avg", { metric }) : metric, base?.card.mean, path.card.mean, 4)}
+      <small className={muted}>
+        {base
+          ? t("summary.samples", { base: base.card.scored, trial: path.card.scored })
+          : t("path.scored", { count: path.card.scored })}
+      </small>
       {averaged &&
         (old || now) &&
         !(

@@ -241,7 +241,12 @@ function Chart({
       style={{ left: pos(a), width: (scale.x(b) - scale.x(a)) * 100 + "%" }}
     />
   );
-  const ticks = stepTicks(scale.steps, compact ? 6 : 7);
+  const peaks = sources.flatMap((row) =>
+    row.points.length
+      ? [row.points.reduce((a, b) => ((series === "loss" ? b[1] < a[1] : b[1] > a[1]) ? b : a))[0]]
+      : [],
+  );
+  const ticks = stepTicks(scale.steps, compact ? 6 : 7, peaks);
   const activeRow = all.find((s) => s.trial === focus?.trial);
   const markOf = traceStyles(all);
   const rows = sources.filter((s) => s.points.length);

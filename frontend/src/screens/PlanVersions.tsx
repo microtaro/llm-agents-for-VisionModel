@@ -1,3 +1,4 @@
+import { usePlanHistory } from "@/lib/planVersions";
 // Plans can be opened from a historical ground. Keep the referenced write in
 // focus, and compare it only with the preceding write in that experiment.
 import { ArrowRight, FileText } from "lucide-react";
@@ -152,6 +153,7 @@ function Fields({ rows, experimentId }: { rows: PlanRow[]; experimentId?: string
 }
 
 function RevisionList({ plans, experimentId }: { plans: Plan[]; experimentId: string }) {
+  const { version } = usePlanHistory();
   const ordered = [...plans].sort((a, b) => a.id - b.id);
   return (
     <section data-plan-history="" className="min-w-0 rounded-lg border border-line bg-sheet">
@@ -172,14 +174,14 @@ function RevisionList({ plans, experimentId }: { plans: Plan[]; experimentId: st
                   type: "plan",
                   id: String(plan.id),
                   where: {},
-                  title: t("versions.plan", { id: plan.id }),
+                  title: t("versions.plan", { id: version(plan.id) }),
                 },
                 "visit",
               )
             }
           >
             <span className="flex shrink-0 flex-col gap-1 tabular-nums">
-              <b className="text-action">#{plan.id}</b>
+              <b className="text-action">#{version(plan.id)}</b>
               <span className={note}>{when(plan.written_at)}</span>
             </span>
             <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
@@ -202,6 +204,7 @@ export function PlanVersions({
   experimentId?: string;
   history?: boolean;
 }) {
+  const { version } = usePlanHistory();
   // In a recorded call no unstated versions, images or latest plan are read.
   const read = useApi<ObjectSet<Plan>>(
     experimentId && !history && plans.length === 1
@@ -226,7 +229,7 @@ export function PlanVersions({
       <header className="flex flex-wrap items-center gap-x-2 gap-y-1">
         <FileText aria-hidden className="size-4" />
         <b className="text-body">
-          {experimentId ? t("plan.snapshot") : t("versions.plan", { id: current.id })}
+          {experimentId ? t("plan.snapshot") : t("versions.plan", { id: version(current.id) })}
         </b>
         <span className={note}>
           {actorName(current.written_by)} · {when(current.written_at)}
@@ -272,11 +275,11 @@ export function PlanVersions({
                       type: "plan",
                       id: String(p.id),
                       where: {},
-                      title: t("versions.plan", { id: p.id }),
+                      title: t("versions.plan", { id: version(p.id) }),
                     })
                   }
                 >
-                  #{p.id}
+                  #{version(p.id)}
                 </Button>
               ))}
           </nav>
@@ -294,12 +297,12 @@ export function PlanVersions({
       {read.error && <span className="text-failed">{errorText(read.error)}</span>}
       {previous &&
         (changes.length ? (
-          <ReadingSection title={t("plan.previous", { id: previous.id })}>
+          <ReadingSection title={t("plan.previous", { id: version(previous.id) })}>
             <Delta
               rows={changes}
               experimentId={experimentId}
-              before={t("versions.plan", { id: previous.id })}
-              after={t("versions.plan", { id: current.id })}
+              before={t("versions.plan", { id: version(previous.id) })}
+              after={t("versions.plan", { id: version(current.id) })}
             />
           </ReadingSection>
         ) : (
@@ -320,6 +323,7 @@ export function PlanVersions({
 }
 
 export function PlanProposal({ box, experimentId }: { box: Proposal; experimentId: string }) {
+  const { version } = usePlanHistory();
   const id = box.preview?.plan_id;
   return (
     <section className="@container flex min-w-0 flex-col gap-3 rounded border border-line bg-surface p-3 text-small">
@@ -335,7 +339,9 @@ export function PlanProposal({ box, experimentId }: { box: Proposal; experimentI
       <Delta
         rows={proposedPlanRows(box)}
         experimentId={experimentId}
-        before={typeof id === "number" ? t("versions.plan", { id }) : t("versions.before")}
+        before={
+          typeof id === "number" ? t("versions.plan", { id: version(id) }) : t("versions.before")
+        }
         after={t("versions.preview")}
       />
       <details>

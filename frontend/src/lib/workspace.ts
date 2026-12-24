@@ -168,6 +168,7 @@ export function galleryPage(d: Desk, category: GalleryFilter = "all", offset = 0
     return page(d.route.experimentId, "gallery", {
       report: d.report?.number,
       tiles: d.route.tiles,
+      order: d.route.order,
       category,
       offset,
       seed: d.route.seed,
@@ -176,6 +177,7 @@ export function galleryPage(d: Desk, category: GalleryFilter = "all", offset = 0
     ...pairOf(d),
     compare: d.route.compare,
     tiles: d.route.tiles,
+    order: d.route.order,
     category,
     offset,
   });
@@ -238,6 +240,7 @@ export function experimentPage(d: Desk, area: Section = "output", image?: string
       d.route.tab === "report" || (d.route.tab === "gallery" && !d.route.trial)
         ? d.report?.number
         : d.route.report,
+    order: d.route.order,
     category: d.route.category,
     offset: d.route.offset,
   });
@@ -502,7 +505,15 @@ export function defaultImage(rows: GalleryRow[]) {
     undefined,
   );
 }
-export function defaultTrack(tracks: Track[], threshold: number | null) {
+export function defaultTrack(tracks: Track[], threshold: number | null, result?: ImageResult) {
+  const boxes = result?.boxes;
+  const remaining = tracks.findIndex((track) =>
+    track.truth
+      ? boxes?.[track.truth - 1]?.mark === "missed"
+      : boxes?.some((b) => b.mark === "wrong" && b.candidate === track.candidate),
+  );
+  if (remaining >= 0) return remaining + 1;
+  if (result?.errors) return 0;
   if (threshold == null) return 0;
   let best = 0,
     range = 0;

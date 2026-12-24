@@ -1,3 +1,4 @@
+import { usePlanHistory } from "@/lib/planVersions";
 import { PaperReferences } from "./Papers";
 // The links behind one comparison. Read the worker's words at proposal time separately
 // from the measured result and the conclusions written after it (definition 21).
@@ -638,6 +639,7 @@ export function TrialPathView({
   path: TrialPath;
   inNote?: boolean;
 }) {
+  const { version } = usePlanHistory();
   const { card, trial, proposal, decision, latest, measured } = path;
   const [open, setOpen] = useState(false);
   const hasLearning = !inNote && !!measured?.steps && !measured.untrained;
@@ -781,7 +783,7 @@ export function TrialPathView({
                   })
                 }
               >
-                {t("versions.plan", { id: path.plan_id })}
+                {t("versions.plan", { id: version(path.plan_id) })}
               </Button>
               {!inNote && (
                 <Button

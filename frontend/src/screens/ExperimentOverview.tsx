@@ -4,8 +4,8 @@ import { GitCompareArrows } from "lucide-react";
 import type { ObjectSet, TrialPath, SnapshotCard, Plan } from "@/api/types";
 import { Button } from "@/components/ui/button";
 import { t } from "@/i18n";
-import { comparisonRoute } from "@/lib/comparison";
-import { trainingGroups } from "@/lib/cards";
+import { type Comparison, comparisonRoute } from "@/lib/comparison";
+import { signed, trainingGroups } from "@/lib/cards";
 import { learningWhere } from "@/lib/proposalReview";
 import { errorText } from "@/lib/errorText";
 import { selectedSection } from "@/lib/address";
@@ -377,7 +377,7 @@ function TrialHeader({
             {[...d.paths].reverse().map((p) => (
               <option key={p.trial} value={p.trial}>
                 {t("trial.number", { number: p.trial })} ·{" "}
-                {p.proposal?.title || p.card.aim || p.model}
+                {p.proposal?.title || p.card.aim || p.model} {p.card.best && t("path.top")}
               </option>
             ))}
           </select>
@@ -408,7 +408,7 @@ function TrialHeader({
               >
                 {t(
                   key === "overview"
-                    ? "flow.return"
+                    ? "flow.method"
                     : key === "output" && isBoxes(path)
                       ? "desk.output"
                       : "desk.area." + key,
@@ -435,6 +435,13 @@ function PairView({ desk: d, path }: { desk: Desk; path: TrialPath }) {
   const { route, base } = d;
   const id = route.experimentId;
   const { data, error } = useGallery(d, base?.measured && path.measured ? {} : null);
+  const compare = useApi<ObjectSet<Comparison>>(
+    base?.card.scored && path.card.scored
+      ? `/v1/experiments/${id}/objects/trial_compare?a=${path.trial}&b=${base.trial}`
+      : null,
+    "saved",
+  );
+  const pair = !compare.previous && base && compare.data?.items[0];
   const show = (p: TrialPath) => (
     <Button
       variant="link"
@@ -478,6 +485,31 @@ function PairView({ desk: d, path }: { desk: Desk; path: TrialPath }) {
       >
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 @min-[42rem]:col-span-2 @min-[58rem]:col-span-1 @min-[58rem]:flex-col @min-[58rem]:items-start @min-[58rem]:justify-center">
           <h2 className="m-0 text-title">{t(base ? "desk.finalOutputs" : "desk.single")}</h2>
+          {compare.error && (
+            <span role="alert" className="text-failed">
+              {errorText(compare.error)}
+            </span>
+          )}
+          {pair &&
+            (pair.missing ? (
+              <span>{t(`missing.${pair.missing}`)}</span>
+            ) : (
+              <div className="flex flex-col gap-1 text-small tabular-nums">
+                <b>
+                  {metricName(pair.metric)} {signed(pair.diff)} · {t(`map.outcome.${pair.outcome}`)}
+                </b>
+                <span>
+                  {t("compare.interval")}{" "}
+                  {t("compare.range", {
+                    lo: signed(pair.paired.interval95[0]),
+                    hi: signed(pair.paired.interval95[1]),
+                  })}
+                </span>
+                <span>
+                  {t("summary.samples", { base: pair.paired.runs[1], trial: pair.paired.runs[0] })}
+                </span>
+              </div>
+            ))}
           {base && data && !data.missing && (
             <>
               <span className={muted}>
@@ -578,6 +610,7 @@ export function ExperimentOverview({
           seed: route.seed,
           image: route.image,
         }),
+        "select",
       );
     if (next !== area)
       go({

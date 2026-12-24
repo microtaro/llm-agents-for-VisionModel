@@ -1,3 +1,4 @@
+import { Retry } from "@/components/Retry";
 // The conversation belongs to the experiment. Switching evidence only replaces its right side.
 import {
   detailPage,
@@ -7,11 +8,14 @@ import {
   stageOf,
   type Report,
 } from "@/lib/workspace";
-import type { Experiment, ObjectSet, TrialPath, PlanState } from "@/api/types";
+import type { Plan, Experiment, ObjectSet, TrialPath, PlanState } from "@/api/types";
 import { t } from "@/i18n";
+import { selectedExample } from "@/lib/imageChanges";
 import { learningWhere } from "@/lib/proposalReview";
 import { errorText } from "@/lib/errorText";
-import { useEffect, useLayoutEffect } from "react";
+import { PlanHistory, numberPlans, usePlanHistory } from "@/lib/planVersions";
+import { SetScreenFocus } from "@/lib/screenFocus";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { backTitle, bookmarkSelection, currentEntry, go, type Route } from "@/lib/route";
 import { selectedSection } from "@/lib/address";
 import { activeFlow } from "@/lib/experimentFlow";
@@ -32,7 +36,19 @@ import { TrialNote } from "./TrialNote";
 type Place = Exclude<Route, { screen: "library" }>;
 
 export function ExperimentPlace({ experimentId, route }: { experimentId: string; route: Place }) {
+  const history = useApi<ObjectSet<Plan>>(`/v1/experiments/${experimentId}/objects/plan?all=true`);
+  const plans = history.previous ? [] : (history.data?.items ?? []);
+  return (
+    <PlanHistory value={{ plans, version: numberPlans(plans) }}>
+      <PlaceView key={experimentId} experimentId={experimentId} route={route} />
+    </PlanHistory>
+  );
+}
+
+function PlaceView({ experimentId, route }: { experimentId: string; route: Place }) {
+  const { version } = usePlanHistory();
   useRememberExperiment(experimentId);
+  const [focus, setFocus] = useState<LookingAt["focus"]>();
   const experiment = useApi<Experiment>(`/v1/experiments/${experimentId}`);
   const tab = route.screen === "experiment" ? (route.tab ?? "purpose") : null;
   const plan = useApi<PlanState>(
@@ -120,7 +136,7 @@ export function ExperimentPlace({ experimentId, route }: { experimentId: string;
         type: "plan",
         id: String(planId),
         where: {},
-        title: t("versions.plan", { id: planId }),
+        title: t("versions.plan", { id: version(planId) }),
       };
     if (tab === "data") looking.showing = { type: "data_facts", where: {}, title: t("data.title") };
     if (current && tab === "model")
@@ -158,7 +174,12 @@ export function ExperimentPlace({ experimentId, route }: { experimentId: string;
           where: galleryWhere(
             desk,
             tab === "gallery" || samples
-              ? { view: "grid", category: category ?? "all", offset: offset ?? 0 }
+              ? {
+                  view: "grid",
+                  category: category ?? "all",
+                  offset: offset ?? 0,
+                  ...(route.order ? { order: route.order } : {}),
+                }
               : area === "evidence"
                 ? {
                     view: "evidence",
@@ -242,7 +263,29 @@ export function ExperimentPlace({ experimentId, route }: { experimentId: string;
       where: { trial: current },
       title: t("trial.number", { number: current }),
     };
-    looking.image = preview.full?.detail?.after.sha;
+    const example = preview.full?.detail && selectedExample(preview.full);
+    if (example) {
+      looking.image = example.sha;
+      looking.focus = { kind: "image", reference: example.sha, title: example.name };
+    }
+  }
+  if (
+    tab === "experiment" &&
+    route.screen === "experiment" &&
+    selectedSection(route) === "reason" &&
+    current
+  )
+    looking.focus = { kind: "reason", reference: String(current), title: t("desk.area.reason") };
+  if (focus) {
+    looking = { ...looking, focus };
+    if (focus.kind === "image") {
+      looking.image = focus.reference;
+      if (looking.showing?.type === "gallery")
+        looking.showing = {
+          ...looking.showing,
+          where: { ...looking.showing.where, image: focus.reference },
+        };
+    }
   }
   const bar = (
     <LocationBar
@@ -267,37 +310,41 @@ export function ExperimentPlace({ experimentId, route }: { experimentId: string;
     />
   );
   return (
-    <AgentShell
-      side={<AgentSide experimentId={experimentId} route={route} looking={looking} />}
-      rightKey={
-        route.screen === "experiment"
-          ? [
-              tab,
-              selectedSection(route),
-              desk?.route.compare,
-              route.report,
-              route.trial,
-              route.against,
-              route.offset,
-            ].join(":")
-          : route.screen === "objects"
-            ? [route.type, route.id, route.where.module].join(":")
-            : route.screen
-      }
-    >
-      {route.screen === "settings" ? (
-        <Settings stages={stages}>{bar}</Settings>
-      ) : (
-        <div className="flex min-h-screen min-w-0 flex-col">
-          <PageHeader stages={stages} detail={heading}>
-            {bar}
-          </PageHeader>
-          {experiment.error && (
-            <p className="m-0 px-5 py-3 text-failed">{errorText(experiment.error)}</p>
-          )}
-          {content}
-        </div>
-      )}
-    </AgentShell>
+    <SetScreenFocus value={setFocus}>
+      <AgentShell
+        side={<AgentSide experimentId={experimentId} route={route} looking={looking} />}
+        rightKey={
+          route.screen === "experiment"
+            ? [
+                tab,
+                selectedSection(route),
+                desk?.route.compare,
+                route.report,
+                route.trial,
+                route.against,
+                route.offset,
+              ].join(":")
+            : route.screen === "objects"
+              ? [route.type, route.id, route.where.module].join(":")
+              : route.screen
+        }
+      >
+        {route.screen === "settings" ? (
+          <Settings stages={stages}>{bar}</Settings>
+        ) : (
+          <div className="flex min-h-screen min-w-0 flex-col">
+            <PageHeader stages={stages} detail={heading}>
+              {bar}
+            </PageHeader>
+            {experiment.error && (
+              <p className="m-0 px-5 py-3 text-failed">
+                {errorText(experiment.error)} <Retry />
+              </p>
+            )}
+            {content}
+          </div>
+        )}
+      </AgentShell>
+    </SetScreenFocus>
   );
 }

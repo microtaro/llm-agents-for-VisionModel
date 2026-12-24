@@ -1,3 +1,4 @@
+import { usePlanHistory } from "@/lib/planVersions";
 import { PaperReferences } from "./Papers";
 import { useState } from "react";
 import { ArrowRight, ChevronDown, Goal, GitBranch, Target } from "lucide-react";
@@ -55,6 +56,7 @@ export function ProposalGoal({
   base: number | null;
   archived: boolean;
 }) {
+  const { version } = usePlanHistory();
   const { goal, plan, target, metric, later, limits, thought } = review;
   const baseline = reviewBaseline(review, base);
   const estimate =
@@ -81,11 +83,11 @@ export function ProposalGoal({
                   type: "plan",
                   where: {},
                   id: String(plan),
-                  title: t("versions.plan", { id: plan }),
+                  title: t("versions.plan", { id: version(plan) }),
                 })
               }
             >
-              {t("versions.plan", { id: plan })}
+              {t("versions.plan", { id: version(plan) })}
             </Button>
           )}
           <button

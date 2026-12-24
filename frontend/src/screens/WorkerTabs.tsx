@@ -69,7 +69,7 @@ export function WorkerTabs({
   const atLibrary = (key: AgentKey) => placeOfWorker(key) === "library";
   const placesFor = (key: AgentKey): TurnPlace[] =>
     atLibrary(key) ? placesOf(turns, null) : experimentId ? placesOf(turns, experimentId) : [];
-  const cleared = clearing ? placesFor(clearing) : [];
+  const [cleared, setCleared] = useState<TurnPlace[]>([]);
   const reviewing = review && review !== "replies" ? placesFor(review) : [];
   const steward = workerAt("experiment");
   const waiting = infoOf(steward)?.pending ?? [];
@@ -94,7 +94,12 @@ export function WorkerTabs({
     try {
       const done = await api<{ boxes: number; questions: number; trouble: number }>(
         "/v1/turns/clear",
-        { body: { experiment_id: atLibrary(key) ? null : experimentId } },
+        {
+          body: {
+            experiment_id: atLibrary(key) ? null : experimentId,
+            reviewed: cleared.flatMap((p) => (p.pending ?? []).map((item) => String(item.id))),
+          },
+        },
       );
       toast.success(t("turns.clear.done", { count: done.boxes + done.questions + done.trouble }));
     } catch (reason) {
@@ -241,13 +246,35 @@ export function WorkerTabs({
                 className="flex min-h-[44px] flex-col items-start gap-1 whitespace-normal border-b border-line py-2 text-left no-underline"
                 onClick={() => {
                   setReview(null);
+                  const only = p.pending?.length === 1 ? p.pending[0] : null;
+                  if (only) {
+                    const worker = p.experiment_id ? steward : workerAt("library");
+                    if (typeof only.id === "string")
+                      toLineOfBox({
+                        id: only.id,
+                        agent: worker,
+                        experiment_id: p.experiment_id,
+                        chat_id: only.chat_id,
+                      });
+                    else enterToTalk(p.experiment_id, only.chat_id, only.id);
+                    if (
+                      p.experiment_id &&
+                      (current !== steward || p.experiment_id !== experimentId)
+                    )
+                      go(homeOf(steward, p.experiment_id));
+                    if (!p.experiment_id) onChoose(worker);
+                    return;
+                  }
                   if (p.experiment_id) {
                     if (p.experiment_id === experimentId && current === steward) setReview(steward);
                     else go(homeOf(steward, p.experiment_id));
                   } else onChoose(workerAt("library"));
                 }}
               >
-                <b>{p.name ?? t("turns.library")}</b>
+                <b>
+                  {p.number && `#${p.number} `}
+                  {p.name ?? t("turns.library")}
+                </b>
                 <span className="text-small text-muted-foreground">
                   {t("turns.place", { boxes: p.boxes, questions: p.questions, trouble: p.trouble })}
                 </span>
@@ -262,6 +289,7 @@ export function WorkerTabs({
               variant="link"
               className="mt-2 self-end text-small"
               onClick={() => {
+                setCleared(reviewing);
                 setClearing(review);
                 setReview(null);
               }}
@@ -280,14 +308,24 @@ export function WorkerTabs({
         onConfirm={() => clearing && void clearTurns(clearing)}
         onCancel={() => setClearing(null)}
       >
-        {/* Two columns, the counts in line (memory align-and-leave-blank). */}
-        <ul className="m-0 grid list-none grid-cols-[max-content_1fr] gap-x-4 gap-y-1 px-5 pb-4">
+        <ul className="m-0 flex flex-col list-none gap-2 px-5 pb-4">
           {cleared.map((p) => (
-            <li key={p.experiment_id ?? "library"} className="contents">
-              <b>{p.name ?? t("turns.library")}</b>
+            <li
+              key={p.experiment_id ?? "library"}
+              className="flex flex-col gap-1 [overflow-wrap:anywhere]"
+            >
+              <b>
+                {p.number && `#${p.number} `}
+                {p.name ?? t("turns.library")}
+              </b>
               <span className="text-muted-foreground">
                 {t("turns.place", { boxes: p.boxes, questions: p.questions, trouble: p.trouble })}
               </span>
+              {p.pending?.map((item) => (
+                <span className="text-small" key={item.id}>
+                  {t(`turns.item.${item.kind}`)}　{item.title || when(item.created_at)}
+                </span>
+              ))}
             </li>
           ))}
         </ul>

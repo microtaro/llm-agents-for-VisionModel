@@ -1,3 +1,4 @@
+import { usePlanHistory } from "@/lib/planVersions";
 // A chronological index of decisions and of the proposals that were not used.
 // The actual links (trial, write of the plan, proposal, conversation) all carry ids.
 import {
@@ -48,6 +49,7 @@ function OpenTalk({ box }: { box: ProposalIndex }) {
 }
 
 function Row({ experimentId, row }: { experimentId: string; row: HistoryRow }) {
+  const { version } = usePlanHistory();
   const { decision: d, trial, plan, box, at } = row;
   const failed = box?.state === "failed";
   const Icon = failed ? X : d ? icons[d.kind] : box?.state === "withdrawn" ? Undo2 : CircleSlash;
@@ -102,7 +104,7 @@ function Row({ experimentId, row }: { experimentId: string; row: HistoryRow }) {
                 })
               }
             >
-              {t("versions.plan", { id: plan })}
+              {t("versions.plan", { id: version(plan) })}
             </Button>
           )}
           {fields.length > 0 && (

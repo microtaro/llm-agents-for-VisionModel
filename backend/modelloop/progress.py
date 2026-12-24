@@ -218,7 +218,7 @@ def _woken(db, jobs, experiment_id, chat_id=None):
     return jobs.enqueue(experiment_id, agent, "answer_heavy", TURN, event_id)["id"]
 
 
-def begin_plan(db, var, jobs, experiment_id):
+def begin_plan(db, var, jobs, experiment_id, chat_id=None):
     """The plan stage begins when the person opens an experiment that has not started: the
     steward woken once to write and ask its plan, unless it started, something runs, answers or
     waits for the person, or the steward was woken since the last decision. The job id, or None."""
@@ -231,7 +231,7 @@ def begin_plan(db, var, jobs, experiment_id):
         return None
     if found["woken"] or found["steward_failures"]["gave_up"]:
         return None
-    return _woken(db, jobs, experiment_id)
+    return _woken(db, jobs, experiment_id, chat_id)
 
 
 def run_ended(db, var, jobs, run):
@@ -257,9 +257,14 @@ def job_ended(db, var, jobs, row, state):
         # This answer of the steward failed: woken again after the app's wait (settings
         # retry_wait_seconds; wake says whether it still is its turn, and gives up after
         # retry_count failures in a row).
+        delay = read_settings(db)["retry_wait_seconds"]
+        chat_id = agent_chat.event_chat(db, row["request_event_id"])
+        if now(db, var, row["experiment_id"])["steward_failures"]["gave_up"]:
+            return None
+        agent_chat.retry_notice(db, row["id"], delay)
         jobs.loop.call_later(
-            read_settings(db)["retry_wait_seconds"],
-            lambda: wake_on_turn(db, var, jobs, row["experiment_id"]),
+            delay,
+            lambda: wake_on_turn(db, var, jobs, row["experiment_id"], chat_id),
         )
         return None
     return wake(
@@ -267,12 +272,12 @@ def job_ended(db, var, jobs, row, state):
     )
 
 
-def wake_on_turn(db, var, jobs, experiment_id):
+def wake_on_turn(db, var, jobs, experiment_id, chat_id=None):
     found = now(db, var, experiment_id)
     codes = [r["code"] for r in found["status"]["reasons"]]
     if codes == ["not_started"]:
-        return begin_plan(db, var, jobs, experiment_id)
-    return wake(db, var, jobs, experiment_id)
+        return begin_plan(db, var, jobs, experiment_id, chat_id)
+    return wake(db, var, jobs, experiment_id, chat_id)
 
 
 def wake_all(db, var, jobs):

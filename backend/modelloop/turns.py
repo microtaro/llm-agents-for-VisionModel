@@ -16,11 +16,13 @@ from .proposals import decline, see_trouble, waiting_boxes
 router = APIRouter(prefix="/v1")
 
 
-def _place(db, experiment_id, name):
+def _place(db, experiment_id, name, number=None):
     found = counts(db, experiment_id).values()
     place = {
         "experiment_id": experiment_id,
         "name": name,
+        "number": number,
+        "pending": [item for count in found for item in count["pending"]],
         **{k: sum(c[k] for c in found) for k in ("boxes", "questions", "trouble")},
     }
     return {**place, "count": place["boxes"] + place["questions"] + place["trouble"]}
@@ -29,7 +31,7 @@ def _place(db, experiment_id, name):
 def turns(db):
     """Every place with something waiting for the person, the library first, and the sum."""
     places = [_place(db, None, None)] + [
-        _place(db, r["id"], r["name"]) for r in experiment_rows(db)
+        _place(db, r["id"], r["name"], r["number"]) for r in experiment_rows(db)
     ]
     places = [p for p in places if p["count"]]
     return {"count": sum(p["count"] for p in places), "places": places}
@@ -61,6 +63,7 @@ def clear(db, experiment_id, actor):
 
 
 class ClearInput(Model):
+    reviewed: list[str] | None = None
     experiment_id: str | None = Field(
         None, description="The experiment whose turns are cleared; null: every place."
     )
@@ -75,4 +78,16 @@ def get_turns(request: Request):
 def clear_turns(request: Request, body: ClearInput):
     if request.headers.get("x-modelloop-agent"):
         raise ApiError(403, "agent_scope", "Only a person clears the person's turns")
-    return clear(request.app.state.db, body.experiment_id, who_of(request))
+    db = request.app.state.db
+    with db.transaction():
+        if body.reviewed is not None:
+            current = [
+                str(item["id"])
+                for place in turns(db)["places"]
+                if body.experiment_id is None
+                or place["experiment_id"] == body.experiment_id
+                for item in place["pending"]
+            ]
+            if sorted(body.reviewed) != sorted(current):
+                raise ApiError(409, "reply_changed", "Pending items changed")
+        return clear(db, body.experiment_id, who_of(request))

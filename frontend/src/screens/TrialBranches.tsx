@@ -134,7 +134,8 @@ export function TrialBranches({
             </svg>
             {nodes.map(({ path, parent, depth, centre, reference }) => {
               const n = path.trial;
-              const number = t("trial.number", { number: n });
+              const number =
+                t("trial.number", { number: n }) + (path.card.best ? " · " + t("path.top") : "");
               const base =
                 path.card.base == null
                   ? ""

@@ -1,3 +1,4 @@
+import { createContext, useContext } from "react";
 import type { Plan, Proposal } from "@/api/types";
 import { PLAN_ITEMS } from "./talk";
 
@@ -52,4 +53,17 @@ export function runScale(row: PlanRow) {
   if (a == null || b == null || a === b || !(a > 0 && b > 0)) return null;
   const total = Math.max(a, b);
   return { a, b, total, slots: total <= 12 };
+}
+
+/** The database id stays in addresses. Only writes of this experiment count toward a revision. */
+export function numberPlans(plans: Plan[]) {
+  const numbers = new Map([...plans].sort((a, b) => a.id - b.id).map((p, i) => [p.id, i + 1]));
+  return (id: number | string) => numbers.get(Number(id)) ?? "…";
+}
+export const PlanHistory = createContext<{
+  plans: Plan[];
+  version: (id: number | string) => number | string;
+}>({ plans: [], version: (id) => id });
+export function usePlanHistory() {
+  return useContext(PlanHistory);
 }

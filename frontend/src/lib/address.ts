@@ -63,6 +63,7 @@ export interface Workspace {
   part?: FlowPart;
   step?: number;
   image?: string;
+  order?: "errors";
   category?: GalleryFilter;
   trail?: (typeof TRAILS)[number];
   offset?: number;
@@ -212,6 +213,7 @@ function workspaceRoute(experimentId: string, params: URLSearchParams): Workspac
   }
   if (tab === "experiment" || tab === "gallery") {
     read("offset");
+    if (params.get("order") === "errors") route.order = "errors";
     const category = FILTERS.find((k) => k === params.get("category"));
     if (category) route.category = category;
   }
@@ -281,6 +283,7 @@ export function formatRoute(route: Route): string {
     "step",
     "image",
     "category",
+    "order",
     "offset",
     "track",
     "candidate",

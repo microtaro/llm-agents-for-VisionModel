@@ -793,12 +793,16 @@ async def apply_box(
     return decided
 
 
-def _turn_after(request, experiment_id):
+def _turn_after(request, experiment_id, chat_id=None):
     from . import progress  # progress reads the boxes
 
     if experiment_id:
         progress.wake_on_turn(
-            request.app.state.db, config.VAR, request.app.state.jobs, experiment_id
+            request.app.state.db,
+            config.VAR,
+            request.app.state.jobs,
+            experiment_id,
+            chat_id,
         )
 
 
@@ -826,7 +830,11 @@ async def _apply_taken(request, row, actor, override, chat_id=None):
     except httpx.HTTPStatusError as exc:
         # The API's own refusal, as it said it (a run going, nothing to save…).
         error = exc.response.json().get("error", {})
-        if row["tool"] == "trial_run" and error.get("code") == "experiment_stopped":
+        if row["tool"] == "trial_run" and error.get("code") in {
+            "experiment_stopped",
+            "over_budget",
+            "over_budget_hours",
+        }:
             # The person can inspect the proposal before deciding whether to
             # resume. No run or decision was made. apply_box restores "open".
             raise _refused(exc) from exc
@@ -953,6 +961,8 @@ async def decide_route(
         raise ApiError(403, "agent_scope", "A worker proposes; only a person decides")
     db = request.app.state.db
     who = who_of(request)
+    agent = worker_at(experiment_id)
+    chat_id = chat_of(db, experiment_id, agent, chat)
     kept = _checked(db, experiment_id, body)
     decision_id = new_id("dec-")
     headers = {**actors.headers_of(who), "X-Modelloop-Decision": decision_id}
@@ -964,8 +974,6 @@ async def decide_route(
         raise _refused(exc) from exc
     # The experiment's worker's talk hears it (definition 35.1), as of a box decided there: the
     # chat it was decided in (chat), else its latest.
-    agent = worker_at(experiment_id)
-    chat_id = chat_of(db, experiment_id, agent, chat)
     decision = {
         **decisions.get_decision(db, decision_id),
         "title": body.title,
@@ -974,7 +982,7 @@ async def decide_route(
     from .agent_chat import note_own_decision
 
     note_own_decision(db, experiment_id, decision, agent, chat_id)
-    _turn_after(request, experiment_id)
+    _turn_after(request, experiment_id, chat_id)
     return decision
 
 

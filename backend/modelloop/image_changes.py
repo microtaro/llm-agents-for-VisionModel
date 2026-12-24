@@ -147,10 +147,11 @@ def compare(r, w):
             return {**out, "missing": "no_image"}
         out["detail"] = _detail(r, sides, w.image, selected[at]["category"])
     if selected:
+        names = image_names(r)
         start = at // PAGE * PAGE
         out.update(
             examples=[
-                {**row, "expected": expected.get(row["sha"])}
+                {**row, "name": names[row["sha"]], "expected": expected.get(row["sha"])}
                 for row in selected[start : start + PAGE]
             ],
             at=at,
@@ -158,3 +159,10 @@ def compare(r, w):
             next=selected[at + 1]["sha"] if at + 1 < len(selected) else None,
         )
     return out
+
+
+def image_names(r):
+    return {
+        row["sha256"]: (row.get("source") or {}).get("file_name") or f"#{i:04d}"
+        for i, row in enumerate(r.raw.rows("val_select"), 1)
+    }

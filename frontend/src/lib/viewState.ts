@@ -34,7 +34,11 @@ function subscribe(listener: () => void) {
 }
 
 function useStored(key: string): [string | null, (value: string | null) => void] {
-  const value = useSyncExternalStore(subscribe, () => readStored(key));
+  const value = useSyncExternalStore(
+    subscribe,
+    () => readStored(key),
+    () => null,
+  );
   return [value, (next) => write(key, next)];
 }
 
@@ -203,17 +207,13 @@ export function useLineToShow(place: string): [string | null, (id: string | null
 
 /** Coming in to an experiment to talk with its worker: at one chat and one line, else at its
  * latest chat (a request the reception handed over is in a new one). */
-export function enterToTalk(experimentId: string, chat?: number, line?: number) {
+export function enterToTalk(experimentId: string | null, chat?: number, line?: number) {
+  const place = placeKey(experimentId);
   if (line !== undefined || chat != null) revealTalk();
-  if (line !== undefined) write(`modelloop.line.${experimentId}`, String(line));
-  const key = `modelloop.chat.${experimentId}`;
-  let chats: Record<string, number> = {};
-  try {
-    chats = JSON.parse(window.sessionStorage.getItem(key) ?? "{}");
-  } catch {
-    // No storage: the latest chat opens.
-  }
-  const worker = workerAt("experiment");
+  if (line !== undefined) write(`modelloop.line.${place}`, String(line));
+  const key = `modelloop.chat.${place}`;
+  const chats = storedChats(readStored(key));
+  const worker = workerAt(experimentId ? "experiment" : "library");
   const { [worker]: _, ...others } = chats;
   write(key, JSON.stringify(chat === undefined ? others : { ...others, [worker]: chat }));
 }
@@ -228,12 +228,22 @@ export function useRememberExperiment(experimentId: string) {
   useEffect(() => writeLocal("modelloop.lastExperiment", experimentId), [experimentId]);
 }
 
+function storedChats(value: string | null): Partial<Record<AgentKey, number>> {
+  return value ? JSON.parse(value) : {};
+}
+
+export function decisionChat(experimentId: string) {
+  return storedChats(readStored(`modelloop.chat.${placeKey(experimentId)}`))[
+    workerAt("experiment")
+  ];
+}
+
 /** The chat talked in with each worker of a place (none: the worker's latest). */
 export function useChatOf(
   place: string,
 ): [Partial<Record<AgentKey, number>>, (agent: AgentKey, chat: number | null) => void] {
   const [value, set] = useStored(`modelloop.chat.${place}`);
-  const chats = value ? (JSON.parse(value) as Partial<Record<AgentKey, number>>) : {};
+  const chats = storedChats(value);
   return [
     chats,
     (agent, chat) => {

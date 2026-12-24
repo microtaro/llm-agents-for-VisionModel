@@ -1,5 +1,5 @@
 import { Dialog as Primitive } from "radix-ui";
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import { t } from "@/i18n";
 import { Button } from "./button";
 import { CloseButton } from "./close-button";
@@ -22,6 +22,7 @@ export function Dialog({
   /** The whole window (things compared side by side, opened large). */
   full?: boolean;
 }) {
+  const opener = useRef<HTMLElement | null>(null);
   return (
     <Primitive.Root open={open} onOpenChange={onOpenChange}>
       <Primitive.Portal>
@@ -29,7 +30,15 @@ export function Dialog({
         <Primitive.Content
           aria-describedby={undefined}
           aria-modal="true"
+          onCloseAutoFocus={(event) => {
+            if (opener.current?.isConnected) {
+              event.preventDefault();
+              opener.current.focus({ preventScroll: true });
+            }
+          }}
           onOpenAutoFocus={(event) => {
+            opener.current =
+              document.activeElement instanceof HTMLElement ? document.activeElement : null;
             event.preventDefault();
             const content = event.currentTarget as HTMLElement | null;
             (

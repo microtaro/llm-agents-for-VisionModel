@@ -218,7 +218,7 @@ class JobQueue:
         """What an answer's worker is doing: its tool calls going now and the tools of those
         done ({going, done}); none when the answer ended."""
         if doing:
-            self.going[job_id] = doing
+            self.going[job_id] = {**doing, "updated_at": now()}
         else:
             self.going.pop(job_id, None)
 
@@ -438,6 +438,10 @@ class JobQueue:
             _job_out(r, self._position(r), self.going.get(r["id"]))
             for r in [*live, *ended]
         ]
+        for job in jobs:
+            if job["kind"] == "answer_heavy" and job["state"] in ACTIVE:
+                job["chat_id"] = job_chat(self.db, job)
+                job["limit_seconds"] = read_settings(self.db)["target_timeout_seconds"]
         held = [j for j in jobs if j["active"] and j["wait_reason"] == "memory"]
         if held:
             settings, free = read_settings(self.db), self.memory()

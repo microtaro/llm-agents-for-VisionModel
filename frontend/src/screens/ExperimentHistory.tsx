@@ -1,3 +1,5 @@
+import { usePlanHistory } from "@/lib/planVersions";
+import { useScreenFocus } from "@/lib/screenFocus";
 import {
   BookOpenText,
   ChevronRight,
@@ -116,6 +118,7 @@ function RecordLink({
 }
 
 function Evidence({ row, id, title }: { row: Milestone; id: string; title?: string }) {
+  const { version } = usePlanHistory();
   const report = row.kind === "report" ? row.report : undefined;
   const path = row.kind === "report" ? row.path : undefined;
   const plan = row.kind === "plan" ? row.plan.id : report?.plan_id;
@@ -202,7 +205,9 @@ function Evidence({ row, id, title }: { row: Milestone; id: string; title?: stri
             id={id}
             type="plan"
             record={plan}
-            title={t(trialPlan != null ? "trailRead.reportPlan" : "versions.plan", { id: plan })}
+            title={t(trialPlan != null ? "trailRead.reportPlan" : "versions.plan", {
+              id: version(plan),
+            })}
           />
         )}
         {box && <RecordLink id={id} type="proposal" record={box.id} title={t("record.proposal")} />}
@@ -218,6 +223,8 @@ function Evidence({ row, id, title }: { row: Milestone; id: string; title?: stri
 }
 
 function MilestoneRow({ row, id, title }: { row: Milestone; id: string; title?: string }) {
+  const { version } = usePlanHistory();
+  const [expanded, setExpanded] = useState(false);
   const Icon = row.kind === "report" ? BookOpenText : row.kind === "plan" ? FileText : CircleSlash;
   const label =
     row.kind === "report"
@@ -225,9 +232,25 @@ function MilestoneRow({ row, id, title }: { row: Milestone; id: string; title?: 
       : row.kind === "plan"
         ? t(`trailRead.${row.action}`)
         : t(`trailRead.${row.box.state}`);
+  useScreenFocus(
+    expanded
+      ? {
+          kind: "history",
+          reference: row.key,
+          title:
+            label +
+            " · " +
+            (row.kind === "report"
+              ? title || row.report.title || suggested(row)
+              : row.kind === "plan"
+                ? planHeadline(row, version)
+                : row.box.title),
+        }
+      : undefined,
+  );
   return (
     <li data-milestone={row.key} className="min-w-0 border-b border-line last:border-0">
-      <details className="group">
+      <details className="group" onToggle={(e) => setExpanded(e.currentTarget.open)}>
         <summary className="grid min-w-0 cursor-pointer list-none grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 px-3 py-3 hover:bg-hover @min-[42rem]:grid-cols-[10rem_1fr_auto]">
           <span className={line + " self-start @min-[42rem]:flex-col @min-[42rem]:items-start"}>
             <span className="inline-flex items-center gap-1.5 text-body font-semibold">
@@ -243,7 +266,7 @@ function MilestoneRow({ row, id, title }: { row: Milestone; id: string; title?: 
               <ReportSummary row={row} title={title} />
             ) : (
               <span className="line-clamp-2 group-open:line-clamp-none">
-                {row.kind === "plan" ? planHeadline(row) : row.box.title}
+                {row.kind === "plan" ? planHeadline(row, version) : row.box.title}
               </span>
             )}
           </span>

@@ -10,7 +10,7 @@ import { workersAnswering } from "@/lib/decisions";
 import { errorText } from "@/lib/errorText";
 import { experimentStopping, reasonsText } from "@/lib/now";
 import { JobsButton } from "./WorkJobs";
-import { MAX_RUNS, runSeeds } from "@/lib/propose";
+import { availableRuns, fitsBudget, runSeeds } from "@/lib/propose";
 import { afterOf, withdrawnWhy } from "@/lib/talk";
 import { useApi } from "@/lib/useApi";
 import { changedText } from "@/lib/work";
@@ -27,7 +27,7 @@ export function ProposalReply({
   box: Proposal;
   number?: number;
   busy?: boolean;
-  onReady?: (id: string, ready: boolean) => void;
+  onReady?: (id: string, ready: boolean, runs: number) => void;
 }) {
   const experimentId = box.experiment_id;
   const agents = useApi<{ agents: AgentInfo[] }>(
@@ -61,10 +61,19 @@ export function ProposalReply({
   const going = progress?.trials.find((trial) => trial.number === started);
   const goingRuns = progress?.runs.filter((run) => run.trial === started) ?? [];
 
-  const ready = box.waiting && !writing && !paused && (!making || Boolean(name.trim()));
+  const requested = !waitingTrial
+    ? 0
+    : proposedSeeds
+      ? runs
+      : Array.isArray(box.args.seeds)
+        ? box.args.seeds.length
+        : 1;
+  const options = status ? availableRuns(status.budget) : [];
+  const over = waitingTrial && status && !fitsBudget(status.budget, requested);
+  const ready = box.waiting && !over && !writing && !paused && (!making || Boolean(name.trim()));
   useLayoutEffect(() => {
-    onReady?.(box.id, ready);
-  }, [box.id, onReady, ready]);
+    onReady?.(box.id, ready, requested);
+  }, [box.id, onReady, ready, requested]);
 
   const details = afterOf(box);
   const trial = box.tool === "trial_run";
@@ -220,12 +229,17 @@ export function ProposalReply({
         <label className="flex items-center gap-2 text-small">
           {t("reply.runs")}
           <select
-            disabled={busy}
-            value={runs}
+            disabled={busy || !options.length}
+            value={options.includes(runs) ? runs : ""}
             onChange={(e) => setValue(e.target.value)}
             className="rounded-md border border-line bg-surface px-2 py-0.5"
           >
-            {Array.from({ length: MAX_RUNS }, (_, i) => i + 1).map((n) => (
+            {!options.includes(runs) && (
+              <option value="" disabled>
+                {t("reply.chooseRuns")}
+              </option>
+            )}
+            {options.map((n) => (
               <option key={n} value={n}>
                 {t("reply.runsValue", { count: n })}
               </option>
@@ -238,6 +252,7 @@ export function ProposalReply({
           )}
         </label>
       )}
+      {over && <span className="text-small text-failed">{t("reply.excess")}</span>}
       {paused && experimentId && (
         <div data-held-trial="" className="flex flex-wrap items-center gap-1 text-xs">
           {now.error ? (

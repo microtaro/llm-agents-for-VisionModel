@@ -1,3 +1,4 @@
+import { useZoomHistory } from "@/lib/zoomHistory";
 import { useState } from "react";
 import type { TrainingSample } from "@/api/types";
 import { BoxedImage, type GridBox } from "@/components/charts";
@@ -38,7 +39,7 @@ export function LibraryImages({
   const filter = labelId === undefined ? "" : "label_id=" + encodeURIComponent(labelId);
   const small = useApi<Pictures>(filter ? path + "?" + filter : path, "saved");
   const [original, showOriginal] = useState(false);
-  const [at, select] = useState<number | null>(null);
+  const [at, select] = useZoomHistory<number | null>(null);
   const large = useApi<Pictures>(
     at !== null ? path + "?large=true" + (filter ? "&" + filter : "") : null,
     "saved",

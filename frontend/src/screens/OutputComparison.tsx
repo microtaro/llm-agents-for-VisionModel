@@ -1,3 +1,4 @@
+import { useScreenFocus } from "@/lib/screenFocus";
 import { depthOf } from "@/lib/address";
 import { photoReading } from "@/lib/experimentReading";
 import { useEffect } from "react";
@@ -77,7 +78,7 @@ function ImagePicker({ desk: d, rows, row }: { desk: Desk; rows: GalleryRow[]; r
       >
         {options.map((v, i) => (
           <option key={v.sha + (v.candidate ?? "")} value={i}>
-            {v.name} · {i + 1} / {options.length}
+            {v.name} · {i + 1} / {options.length} {!samples && t("desk.byName")}
           </option>
         ))}
       </select>
@@ -111,10 +112,10 @@ function resultLabel(
   return t("desk.errorCount", { n: f.result.errors });
 }
 
-function selection({ tracks, threshold }: Gallery, route: Workspace) {
+function selection({ tracks, threshold, frames }: Gallery, route: Workspace) {
   const initial = route.candidate
     ? candidateIndex(tracks, route.candidate)
-    : defaultTrack(tracks, threshold);
+    : defaultTrack(tracks, threshold, frames.at(-1)?.result);
   const which = route.track ?? initial;
   const track = tracks[which - 1];
   return { initial, which, track, crop: !!track && (route.crop ?? true) };
@@ -362,7 +363,13 @@ function Board({
             ) : null}
             {!pair && !!d.path?.measured?.steps && !timeline ? t("desk.noPoints") : null}
           </span>
-          {seeds.length > 0 && <span>{t("desk.seedPair", { seeds: seeds.join(separator) })}</span>}
+          {seeds.length > 0 && (
+            <span>
+              {seeds.length === 2
+                ? t("desk.leftRightSeeds", { left: seeds[0], right: seeds[1] })
+                : t("desk.seedPair", { seeds: seeds.join(separator) })}
+            </span>
+          )}
         </div>
       )}
       {finding && !full && (
@@ -518,6 +525,7 @@ export function OutputComparison({ desk: d }: { desk: Desk }) {
   const { route } = d;
   const full = !!route.zoom;
   const { list, index, rows, row, detail } = useOutput(d);
+  useScreenFocus(row ? { kind: "image", title: row.name, reference: row.sha } : undefined);
   if (!index || index.missing) return <ReadMessage desk={d} data={index} error={list.error} />;
   if (!row)
     return (

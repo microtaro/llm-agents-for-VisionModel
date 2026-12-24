@@ -1,3 +1,4 @@
+import { usePlanHistory } from "@/lib/planVersions";
 // A set of one type a worker showed, on the right of its experiment (annotation's
 // screens/ObjectsScreen.tsx): the set's name, how many, the conditions in words, and a table of
 // its things in the type's columns. The ways of showing are the screen's, fixed per type; a
@@ -347,6 +348,7 @@ function Items({
 type Objects = Extract<Route, { screen: "objects" }>;
 
 export function useObjectView(route: Objects | null) {
+  const { version } = usePlanHistory();
   const axes = useTaskAxes(route?.experimentId ?? null);
   const query = new URLSearchParams(whereQuery(route?.where ?? {})).toString();
   const found = useApi<ObjectSet>(
@@ -395,7 +397,7 @@ export function useObjectView(route: Objects | null) {
             .filter(Boolean)
             .join(" · ")
         : "") ||
-      (route.type === "plan" ? backTitle(route) : route.title) ||
+      (route.type === "plan" ? backTitle(route, version) : route.title) ||
       (route.type === "paper" && route.where.part && items.length === 1
         ? (items[0] as Paper).title + " · " + t("paper.part", { n: Number(route.where.part) })
         : "") ||
@@ -434,9 +436,9 @@ export function useObjectView(route: Objects | null) {
       title: proposal
         ? proposal.title.slice(0, 200)
         : plan
-          ? t("versions.plan", { id: plan.id })
+          ? t("versions.plan", { id: version(plan.id) })
           : figure?.name === "plan_samples" && typeof figure.plan === "number"
-            ? t("sample.plan", { id: figure.plan })
+            ? t("sample.plan", { id: version(figure.plan) })
             : heading.slice(0, 200),
     };
   }

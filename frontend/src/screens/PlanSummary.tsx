@@ -1,3 +1,4 @@
+import { PlanEdit } from "./PlanEdit";
 import type { PlanContent } from "@/api/types";
 import { t } from "@/i18n";
 import { scoreText } from "@/lib/experimentReading";
@@ -6,7 +7,15 @@ import { metricName } from "./TrialComparison";
 
 /** The same landmarks on the current plan and on the immutable version cited
  * by a trial. A missing target and an explicitly open-ended target differ. */
-export function PlanSummary({ values, metric }: { values: Partial<PlanContent>; metric?: string }) {
+export function PlanSummary({
+  values,
+  metric,
+  experimentId,
+}: {
+  experimentId?: string;
+  values: Partial<PlanContent>;
+  metric?: string;
+}) {
   const { goal, target, policy } = values;
   const models = policy?.candidates;
   const text = (key: keyof PlanContent) =>
@@ -36,7 +45,12 @@ export function PlanSummary({ values, metric }: { values: Partial<PlanContent>; 
           </dd>
         </div>
         <div>
-          <dt className="text-small text-muted-foreground">{t("plan.item.budget")}</dt>
+          <dt className="text-small text-muted-foreground">
+            {t("plan.item.budget")}{" "}
+            {experimentId && values.budget !== undefined && (
+              <PlanEdit experimentId={experimentId} item="budget" value={values.budget} />
+            )}
+          </dt>
           <dd className="m-0 mt-1 font-semibold">{text("budget")}</dd>
         </div>
         <div>

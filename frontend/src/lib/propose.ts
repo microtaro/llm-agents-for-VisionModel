@@ -2,9 +2,9 @@
 // it is (its line, the band), or the person's own decision done at once (a decision with no
 // proposal; only a worker's box waits for a person).
 import { api } from "@/api/client";
-import type { Decision, Proposal } from "@/api/types";
+import type { BudgetUsed, Decision, Proposal } from "@/api/types";
 import { invalidate } from "./useApi";
-import { clearProposalDraft, declineDraft, proposalDraft } from "./viewState";
+import { clearProposalDraft, decisionChat, declineDraft, proposalDraft } from "./viewState";
 
 /** What the server takes for a decision (the tool, its arguments, its title). */
 export interface DecisionBody {
@@ -23,7 +23,7 @@ function inChat(chat?: number | null, event?: number): string {
 export async function decideNow(
   experimentId: string,
   body: DecisionBody,
-  chat?: number | null,
+  chat: number | null | undefined = decisionChat(experimentId),
 ): Promise<Decision> {
   const done = await api<Decision>(`/v1/experiments/${experimentId}/decisions${inChat(chat)}`, {
     body,
@@ -101,6 +101,19 @@ export function typedNumber(text: string): number | null {
 
 /** The most runs a trial makes, one per seed (the server's trials.TrialInput). */
 export const MAX_RUNS = 5;
+
+export function fitsBudget(budget: BudgetUsed, runs: number): boolean {
+  return (
+    (budget.runs === null || budget.used + runs <= budget.runs) &&
+    (budget.hours === null ||
+      budget.hours_per_run === null ||
+      (budget.going + runs) * budget.hours_per_run <= budget.hours - budget.used_hours)
+  );
+}
+
+export function availableRuns(budget: BudgetUsed) {
+  return Array.from({ length: MAX_RUNS }, (_, i) => i + 1).filter((n) => fitsBudget(budget, n));
+}
 
 /** A trial's seeds when a person changes how many runs it makes before deciding it (annotation's
  * rule: a proposal's values are corrected on the right): the proposed seeds kept in their order,

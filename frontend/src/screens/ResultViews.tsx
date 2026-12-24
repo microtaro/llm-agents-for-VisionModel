@@ -15,6 +15,7 @@ import type {
   SnapshotCard,
   Trial,
 } from "@/api/types";
+import { metricName } from "./TrialComparison";
 import { has, t } from "@/i18n";
 import { seriesColor } from "@/components/charts";
 import { dataOverview } from "@/lib/dataFacts";
@@ -402,6 +403,7 @@ export function TrialTable({
 export function FactView({ fact }: { fact: Values }) {
   const runs = (fact.runs as Values[]) ?? [];
   const lost = (fact.where_lost as Values[] | undefined) ?? [];
+  const boxes = lost.some((l) => "extra" in l || "boxes_wrong" in l);
   const fit = fact.fit as Values | undefined;
   const checkpoints = (fit?.checkpoints as Values[] | undefined) ?? [];
   const mistakes = fact.mistakes as Values | undefined;
@@ -419,7 +421,7 @@ export function FactView({ fact }: { fact: Values }) {
               ? `${runStateText(r.status, r.checkpoint)}: ${textOf(r.error).split("\n").at(-1)}`
               : runStateText(r.status, r.checkpoint),
             Object.entries((r.val_select as Record<string, number>) ?? {})
-              .map(([metric, value]) => `${metric} ${score(value)}`)
+              .map(([metric, value]) => `${metricName(metric)} ${score(value)}`)
               .join(t("text.list")) || "—",
           ],
         ])}
@@ -440,7 +442,11 @@ export function FactView({ fact }: { fact: Values }) {
         <section className="flex flex-col gap-1.5">
           <h3 className="m-0 text-heading">{t("fact.whereLost")}</h3>
           <Table
-            head={["objects.col.what", "objects.col.images", "fact.gain"]}
+            head={
+              boxes
+                ? ["objects.col.what", "fact.objects", "path.missed", "path.extra", "fact.gain"]
+                : ["objects.col.what", "objects.col.images", "fact.gain"]
+            }
             rows={lost.map((l) => [
               String(l.key),
               [
@@ -449,7 +455,11 @@ export function FactView({ fact }: { fact: Values }) {
                   : t("fact.lostConfusion", {
                       pair: String(l.key).split(".").slice(1).join(" → "),
                     }),
-                textOf(l.images) || "—",
+                ...(!boxes
+                  ? [textOf(l.images) || "—"]
+                  : l.boxes_wrong != null
+                    ? [t("fact.confusedObjects", { n: Number(l.boxes_wrong) }), "—", "—"]
+                    : [String(l.images), String(l.wrong), String(l.extra)]),
                 score(l.gain),
               ],
             ])}

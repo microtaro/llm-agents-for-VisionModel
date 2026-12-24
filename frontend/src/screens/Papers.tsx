@@ -1,3 +1,4 @@
+import { Retry } from "@/components/Retry";
 import { useState } from "react";
 import { BookOpen, ChevronLeft, ChevronRight, ExternalLink, Plus, Search } from "lucide-react";
 import { toast } from "sonner";
@@ -384,7 +385,12 @@ export function LibraryPapers({ where, open }: { where: Where; open: Navigate })
   const found = useApi<ObjectSet<Paper>>(
     "/v1/objects/paper?" + new URLSearchParams(whereQuery(where)),
   );
-  if (found.error) return <p className="text-failed">{errorText(found.error)}</p>;
+  if (found.error)
+    return (
+      <p className="text-failed">
+        {errorText(found.error)} <Retry />
+      </p>
+    );
   if (!found.data || found.previous) return <span>…</span>;
   return <PaperPanel items={found.data.items} where={where} open={open} />;
 }

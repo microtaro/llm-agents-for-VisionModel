@@ -59,6 +59,7 @@ from .proposals import (
     waiting_boxes,
 )
 from .questions import question_schema, valued
+from .residents import AnswerTimeout
 from .screen_words import LANGUAGE, words
 from .settings import read_settings
 
@@ -595,7 +596,11 @@ class Answers:
                 "failed",
                 str(exc) or type(exc).__name__,
                 job_id=job["id"],
-                data={"code": exc.code} if isinstance(exc, ApiError) else None,
+                data={"code": exc.code, "seconds": exc.seconds}
+                if isinstance(exc, AnswerTimeout)
+                else {"code": exc.code}
+                if isinstance(exc, ApiError)
+                else None,
                 **_costs(settings, getattr(exc, "usage", usage), began, tools),
             )
         finally:

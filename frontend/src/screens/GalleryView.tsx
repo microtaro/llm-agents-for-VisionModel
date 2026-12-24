@@ -34,7 +34,12 @@ export function GalleryView({ desk: d }: { desk: Desk }) {
   const height = small ? "6.5rem" : large ? "18rem" : "10rem";
   const category = against ? (route.category ?? "all") : "all";
   const offset = route.offset ?? 0;
-  const { data, error } = useGallery(d, { view: "grid", category, offset });
+  const { data, error } = useGallery(d, {
+    view: "grid",
+    category,
+    offset,
+    ...(route.order ? { order: route.order } : {}),
+  });
   if (!d.paths.length && !d.reports.length) return <p>{t("trial.none")}</p>;
   const change = (k: GalleryFilter, at = 0) => go(galleryPage(d, k, at));
   const filters: GalleryFilter[] = ["all", "fewer", "more", "equal"];
@@ -78,6 +83,25 @@ export function GalleryView({ desk: d }: { desk: Desk }) {
             className="flex w-full flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-line pt-2"
             data-filters=""
           >
+            <label className="flex items-center gap-1 text-small">
+              {t("desk.sortImages")}
+              <select
+                value={route.order ?? "name"}
+                onChange={(e) =>
+                  go(
+                    {
+                      ...galleryPage(d, category),
+                      order: e.target.value === "errors" ? "errors" : undefined,
+                    },
+                    "select",
+                  )
+                }
+                className="rounded border border-line bg-sheet p-1"
+              >
+                <option value="name">{t("desk.nameOrder")}</option>
+                <option value="errors">{t("desk.errorOrder")}</option>
+              </select>
+            </label>
             {against &&
               filters.map((k) => (
                 <button

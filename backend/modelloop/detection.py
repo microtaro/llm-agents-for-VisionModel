@@ -245,8 +245,10 @@ def _ranked(hits, shas, classes):
     for c in classes:
         image, score, hit = [], [], []
         n_true = numpy.zeros(len(shas))
-        for i, sha in enumerate(shas):
-            pairs, n = hits[sha][c]
+        positions = {sha: i for i, sha in enumerate(shas)}
+        for sha, row in hits.items():
+            i = positions[sha]
+            pairs, n = row[c]
             n_true[i] = n
             for s, h in pairs:
                 image.append(i)
@@ -281,23 +283,19 @@ def _taken_ap(image, hit, n_true, times):
 def paired(a, b, labels, classes, metric, scoring, reps=300, shape=BOX):
     shas = sorted(labels)
     hits_a = [
-        evaluate.box_hits(
-            [run[sha] for sha in shas], labels, classes, scoring["iou"], shape
-        )
+        evaluate.box_hits(list(run.values()), labels, classes, scoring["iou"], shape)
         for run in a
     ]
     hits_b = [
-        evaluate.box_hits(
-            [run[sha] for sha in shas], labels, classes, scoring["iou"], shape
-        )
+        evaluate.box_hits(list(run.values()), labels, classes, scoring["iou"], shape)
         for run in b
     ]
 
-    def value(hits, chosen):
+    def value(hits):
         try:
-            return evaluate.box_task(
-                evaluate.box_aps([hits[s] for s in chosen], classes)
-            )[metric]
+            return evaluate.box_task(evaluate.box_aps(list(hits.values()), classes))[
+                metric
+            ]
         except evaluate.EvalError:  # a resample with no true box of any class
             return None
 
@@ -311,9 +309,7 @@ def paired(a, b, labels, classes, metric, scoring, reps=300, shape=BOX):
         return None if None in values else sum(values) / len(values)
 
     # The difference itself by the evaluator, exactly as the runs were scored.
-    whole = mean([value(h, shas) for h in hits_a]) - mean(
-        [value(h, shas) for h in hits_b]
-    )
+    whole = mean([value(h) for h in hits_a]) - mean([value(h) for h in hits_b])
     ranked_a = [_ranked(h, shas, classes) for h in hits_a]
     ranked_b = [_ranked(h, shas, classes) for h in hits_b]
     rng = numpy.random.default_rng(0)

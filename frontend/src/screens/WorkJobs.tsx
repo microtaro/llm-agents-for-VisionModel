@@ -1,3 +1,4 @@
+import { Retry } from "@/components/Retry";
 // The line of work as a table (annotation's screens/WorkJobs.tsx): instead of a kanban (the
 // workers' states and a kanban look at different things and confuse when shown together), opened
 // from the activity button. Every job of the experiment in order, who it is of, why
@@ -27,7 +28,7 @@ function Progress({ experimentId }: { experimentId: string }) {
   if (found.error)
     return (
       <p role="alert" className="text-failed">
-        {errorText(found.error)}
+        {errorText(found.error)} <Retry />
       </p>
     );
   if (!now) return <p role="status">{t("desk.loading")}</p>;
@@ -75,8 +76,26 @@ export function JobsButton({
   const jobs = useApi<JobList>(experimentId ? `/v1/jobs?experiment=${experimentId}` : "/v1/jobs");
   const [open, setOpen] = useState(false);
   const list = jobs.previous ? null : jobs.data;
+  const progress = useApi<ObjectSet<ExperimentNow>>(
+    experimentId && !inChat ? `/v1/experiments/${experimentId}/objects/experiment_now` : null,
+  );
+  const now = !progress.previous && progress.data?.items[0];
+  const stopped = now && experimentControl(now) === "experiment_start";
   const label = t(experimentId ? "work.progress" : "work.jobs.title");
-  const active = list && (list.running || list.queued);
+  const active = list?.jobs.filter((job) => job.active) ?? [];
+  const runs = active.filter((job) => job.kind === "run");
+  const summary = [
+    stopped ? t("summary.stopped") : "",
+    runs.length
+      ? t("work.jobs.runs", {
+          running: runs.filter((j) => j.state === "running").length,
+          queued: runs.filter((j) => j.state === "queued").length,
+        })
+      : "",
+    active.length > runs.length ? t("work.jobs.replies", { n: active.length - runs.length }) : "",
+  ]
+    .filter(Boolean)
+    .join(" · ");
   // Read again while anything goes or waits, until it ends, by the one watch of the line of work
   // (lib/workWatch).
   const act = (doing: Promise<unknown>, done: string) =>
@@ -96,15 +115,11 @@ export function JobsButton({
         }
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
-        title={label}
+        title={[label, summary].filter(Boolean).join(" · ")}
       >
-        <Activity className={active ? "size-4 text-processing-ink" : "size-4"} aria-hidden />
+        <Activity className={active.length ? "size-4 text-processing-ink" : "size-4"} aria-hidden />
         <span className={inChat ? undefined : "@max-[25rem]/header:sr-only"}>
-          {inChat
-            ? t("reply.seeStatus")
-            : list && (active || !experimentId)
-              ? t("work.jobs.summary", { running: list.running, queued: list.queued })
-              : label}
+          {inChat ? t("reply.seeStatus") : [label, summary].filter(Boolean).join(" · ")}
         </span>
       </Button>
       <WorkJobs
@@ -222,7 +237,7 @@ export function WorkJobs({
         {experimentId && <Progress experimentId={experimentId} />}
         {error ? (
           <p role="alert" className="text-failed">
-            {error}
+            {error} <Retry />
           </p>
         ) : !list ? (
           <p role="status">{t("desk.loading")}</p>

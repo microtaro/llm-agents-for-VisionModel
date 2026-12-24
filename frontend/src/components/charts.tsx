@@ -147,6 +147,7 @@ export function Legend({ items }: { items: LegendItem[] }) {
 }
 
 export interface BarSeries {
+  color?: string;
   key: string;
   label: string;
   values: Record<string, number>;
@@ -201,7 +202,11 @@ export function BarChart({
   return (
     <div className="flex flex-col gap-1.5">
       <Legend
-        items={shown.map((s, i) => ({ key: s.key, label: s.label, color: seriesColor(i) }))}
+        items={shown.map((s, i) => ({
+          key: s.key,
+          label: s.label,
+          color: s.color ?? seriesColor(i),
+        }))}
       />
       <Frame
         xLabel={xLabel}
@@ -224,7 +229,7 @@ export function BarChart({
                 width={bar}
                 height={Math.max(0, M.top + PLOT_H - y(v))}
                 rx={2}
-                fill={seriesColor(k)}
+                fill={s.color ?? seriesColor(k)}
               >
                 <title>{`${s.label} · ${c}: ${label(v)}`}</title>
               </rect>

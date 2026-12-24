@@ -27,6 +27,12 @@ export interface LookingAt {
   tab?: Tab;
   trial?: number;
   image?: string;
+  focus?: {
+    kind: "layer" | "history" | "image" | "reason";
+    title: string;
+    reference: string;
+    trial?: number;
+  };
   /** The worker whose talk the person came from (a box's author). */
   came_from?: AgentKey;
   /** The set of a type shown on the right. */
@@ -324,7 +330,13 @@ export function shownSubject(looking?: LookingAt | null): Shown | null {
 
 /** A draft is bound to the selected object, independent of labels and query order. */
 export function sameSubject(a: LookingAt | null | undefined, b: LookingAt | null | undefined) {
-  return sameObject(a?.showing, b?.showing) && (a?.image ?? null) === (b?.image ?? null);
+  return (
+    a?.focus?.kind === b?.focus?.kind &&
+    a?.focus?.reference === b?.focus?.reference &&
+    a?.focus?.trial === b?.focus?.trial &&
+    sameObject(a?.showing, b?.showing) &&
+    (a?.image ?? null) === (b?.image ?? null)
+  );
 }
 
 /** What the right showed, in words: the tab, the trial, the image, the set. */
@@ -332,6 +344,7 @@ export function rightWords(looking: LookingAt): string {
   return [
     looking.tab ? t(`tab.${looking.tab}`) : "",
     looking.trial &&
+    looking.focus?.kind !== "layer" &&
     looking.showing?.type !== "trial_changes" &&
     !(
       looking.showing?.type === "thought" &&
@@ -341,44 +354,48 @@ export function rightWords(looking: LookingAt): string {
     (looking.showing?.type !== "figure" || !!looking.showing.where.module)
       ? t("trial.number", { number: looking.trial })
       : "",
-    looking.image && looking.showing?.type === "trial_path"
-      ? t("change.example", { image: looking.image.slice(0, 8) })
-      : (looking.image?.replace(/^([a-f0-9]{8})[a-f0-9]{56}$/, "$1…") ?? ""),
-    looking.showing?.where.module
-      ? String(looking.showing.where.module)
-      : looking.showing?.type === "trial_compare" &&
-          looking.showing.where.a &&
-          looking.showing.where.b
-        ? [
-            t("compare.order", {
-              a: String(looking.showing.where.a),
-              b: String(looking.showing.where.b),
-            }),
-            t(looking.showing.where.cost === "memory_mb" ? "path.memory" : "path.latency"),
-            looking.showing.where.by_size === true || looking.showing.where.by_size === "true"
-              ? t("pair.sizes")
-              : "",
-          ]
-            .filter(Boolean)
-            .join(" · ")
-        : looking.showing?.type === "trial_changes"
+    looking.focus?.kind === "image"
+      ? looking.focus.title
+      : looking.image && looking.showing?.type === "trial_path"
+        ? t("change.example", { image: looking.image.slice(0, 8) })
+        : (looking.image?.replace(/^([a-f0-9]{8})[a-f0-9]{56}$/, "$1…") ?? ""),
+    looking.focus && looking.focus.kind !== "image"
+      ? looking.focus.title
+      : looking.showing?.where.module
+        ? String(looking.showing.where.module)
+        : looking.showing?.type === "trial_compare" &&
+            looking.showing.where.a &&
+            looking.showing.where.b
           ? [
-              t("change.link", {
-                before: String(looking.showing.where.against),
-                after: String(looking.showing.where.trial),
+              t("compare.order", {
+                a: String(looking.showing.where.a),
+                b: String(looking.showing.where.b),
               }),
-              looking.showing.where.seed != null
-                ? t("learn.seed", { seed: String(looking.showing.where.seed) })
+              t(looking.showing.where.cost === "memory_mb" ? "path.memory" : "path.latency"),
+              looking.showing.where.by_size === true || looking.showing.where.by_size === "true"
+                ? t("pair.sizes")
                 : "",
             ]
               .filter(Boolean)
               .join(" · ")
-          : (looking.showing?.type === "trial_path" || looking.showing?.type === "data_facts") &&
-              looking.tab
-            ? ""
-            : (looking.showing?.title ?? ""),
+          : looking.showing?.type === "trial_changes"
+            ? [
+                t("change.link", {
+                  before: String(looking.showing.where.against),
+                  after: String(looking.showing.where.trial),
+                }),
+                looking.showing.where.seed != null
+                  ? t("learn.seed", { seed: String(looking.showing.where.seed) })
+                  : "",
+              ]
+                .filter(Boolean)
+                .join(" · ")
+            : (looking.showing?.type === "trial_path" || looking.showing?.type === "data_facts") &&
+                looking.tab
+              ? ""
+              : (looking.showing?.title ?? ""),
   ]
-    .filter(Boolean)
+    .filter((v, i, all) => Boolean(v) && all.indexOf(v) === i)
     .join(" · ");
 }
 

@@ -5,6 +5,7 @@
 import type { Proposal, Shown } from "@/api/types";
 import { Button } from "@/components/ui/button";
 import { t } from "@/i18n";
+import { figureTitle, useTaskAxes } from "@/lib/figures";
 import { EXPECTED_SIGN } from "@/lib/map";
 import { GitCompareArrows, Images, ChartColumn } from "lucide-react";
 import { go, type Route } from "@/lib/route";
@@ -50,12 +51,16 @@ export function GroundLinks({
   experimentId: string | null;
   grounds: Shown[];
 }) {
+  const axes = useTaskAxes(experimentId);
   if (!grounds.length) return null;
   return (
     <span className="flex flex-wrap items-baseline gap-x-2">
       <span className="text-muted-foreground">{t("proposal.grounds")}</span>
       {grounds.map((ground, index) => {
-        const name = ground.title || t(`object.${ground.type}`);
+        const name =
+          ground.type === "figure" && ground.where?.name
+            ? figureTitle(ground.where, axes)
+            : ground.title || t(`object.${ground.type}`);
         return experimentId ? (
           <Button
             key={index}

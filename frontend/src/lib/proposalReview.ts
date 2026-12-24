@@ -232,7 +232,7 @@ export function milestoneSteps(rows: Trace[], focus: Cursor | null) {
   return [...steps].sort((a, b) => a - b);
 }
 
-export function stepTicks(steps: number[], max: number) {
+export function stepTicks(steps: number[], max: number, peaks: number[] = []) {
   if (steps.length <= 1) return steps;
   const start = steps[0],
     end = steps.at(-1)!;
@@ -249,7 +249,10 @@ export function stepTicks(steps: number[], max: number) {
     const x = steps[index];
     if (x - ticks.at(-1)! >= spacing * 0.7 && end - x >= spacing * 0.7) ticks.push(x);
   }
-  return [...ticks, end];
+  const important = new Set(peaks.filter((step) => steps.includes(step)));
+  return [...new Set([...ticks, end, ...important])]
+    .filter((t) => important.has(t) || ![...important].some((p) => Math.abs(t - p) < spacing * 0.7))
+    .sort((a, b) => a - b);
 }
 
 /** Magnify the recorded interval or the measurements nearest a single step.

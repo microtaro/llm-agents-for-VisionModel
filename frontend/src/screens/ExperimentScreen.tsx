@@ -1,3 +1,4 @@
+import { Retry } from "@/components/Retry";
 // One conversation and six views of its experiment. Deep links to individual
 // records still work, with the same trial and a way back to the overview.
 import { page, type Desk } from "@/lib/workspace";
@@ -35,7 +36,8 @@ import { BasicFigures, FigureView, ShownFigures } from "./FigureView";
 import { DataFactsView, MeasureView, TrialTable } from "./ResultViews";
 import { Conditions } from "./TrialCards";
 import type { Preview } from "./ImageChanges";
-import { TrialComparison } from "./TrialComparison";
+import { experimentControl } from "@/lib/now";
+import { metricName, TrialComparison } from "./TrialComparison";
 import { TrialPathView } from "./TrialPathView";
 import { ResultCharts } from "./ResultCharts";
 import { PaperReferences } from "./Papers";
@@ -57,7 +59,7 @@ function useBeginPlan(experimentId: string) {
       .then(() => void queryClient.invalidateQueries())
       .catch((reason) => toast.error(errorText(reason)));
   }, [experimentId, notStarted]);
-  return found.error;
+  return { startError: found.error, now };
 }
 
 /** The goal and the measure: the plan now, how runs are scored and the measure's state. */
@@ -68,7 +70,7 @@ function Purpose({ experimentId }: { experimentId: string }) {
   if (plan.error)
     return (
       <p role="alert" className="m-0 text-failed">
-        {errorText(plan.error)}
+        {errorText(plan.error)} <Retry />
       </p>
     );
   if (!plan.data || plan.previous) return <p role="status">{t("desk.loading")}</p>;
@@ -93,8 +95,16 @@ function PlanScoring({
   const measure = useApi<ObjectSet<Record<string, unknown>>>(`${base}/objects/scoring_state`);
   return (
     <>
-      {snap.error && <p className="m-0 text-failed">{errorText(snap.error)}</p>}
-      {measure.error && <p className="m-0 text-failed">{errorText(measure.error)}</p>}
+      {snap.error && (
+        <p className="m-0 text-failed">
+          {errorText(snap.error)} <Retry />
+        </p>
+      )}
+      {measure.error && (
+        <p className="m-0 text-failed">
+          {errorText(measure.error)} <Retry />
+        </p>
+      )}
       <Rows rows={scoringRows(scoring, snap.previous ? undefined : snap.data?.items[0])} />
       <p className="m-0 text-xs text-muted-foreground">{t("scoring.fixed")}</p>
       {!measure.previous && measure.data?.items[0] && (
@@ -130,7 +140,11 @@ function ModelTab({ desk }: { desk: Desk }) {
     });
   return (
     <section className="flex min-w-0 flex-col gap-3" data-model="">
-      {experiment.error && <p className="text-failed">{errorText(experiment.error)}</p>}
+      {experiment.error && (
+        <p className="text-failed">
+          {errorText(experiment.error)} <Retry />
+        </p>
+      )}
       {chosen && <ModelExplanation desk={desk} />}
       {!chosen && !desk.paths.length && experiment.data?.plan.policy && (
         <div className="mb-2">
@@ -149,7 +163,7 @@ function ModelTab({ desk }: { desk: Desk }) {
       )}
       {structure.error && (
         <p role="alert" className="m-0 text-failed">
-          {errorText(structure.error)}
+          {errorText(structure.error)} <Retry />
         </p>
       )}
       {chosen && !graph && !structure.error && <p role="status">{t("desk.loading")}</p>}
@@ -191,23 +205,24 @@ function ModelTab({ desk }: { desk: Desk }) {
 /** The results: every trial with its runs and its mean and spread on the measure. */
 /** Adopting a trial (definition 4): test is scored once, so it is asked once in a window before it
  * is done; once adopted, the trial and its test score. A decision about the results, so here. */
-function Adopt({
-  experimentId,
-  trials,
-  best,
-}: {
-  experimentId: string;
-  trials: Trial[];
-  /** The best trial the measure names (facts.best_of), if any. */
-  best: number | null;
-}) {
+function Adopt({ experimentId, paths }: { experimentId: string; paths: TrialPath[] }) {
   const found = useApi<ObjectSet<Adoption>>(
     `/v1/experiments/${experimentId}/objects/experiment_adoption`,
   );
-  const scored = trials.filter((tr) => tr.runs.some((r) => r.status === "scored"));
+  const scored = paths
+    .filter((p) => p.card.scored && p.card.mean != null)
+    .sort((a, b) => b.trial - a.trial);
+  const best = scored.find((p) => p.card.best)?.trial ?? null;
   const [chosen, setChosen] = useState<number | null>(null);
   const [asking, setAsking] = useState(false);
-  const adopted = found.data?.items[0];
+  if (found.error)
+    return (
+      <p role="alert">
+        {errorText(found.error)} <Retry />
+      </p>
+    );
+  if (found.previous || !found.data) return null;
+  const adopted = found.data.items[0];
   if (adopted)
     return (
       <p className="m-0">
@@ -215,7 +230,7 @@ function Adopt({
           trial: adopted.trial,
           run: adopted.run,
           scores: Object.entries(adopted.test.task)
-            .map(([metric, value]) => `${metric} ${value.toFixed(3)}`)
+            .map(([metric, value]) => `${metricName(metric)} ${value.toFixed(3)}`)
             .join(t("text.list")),
         })}
       </p>
@@ -224,7 +239,7 @@ function Adopt({
   const trial =
     chosen ??
     adoptionStart(
-      scored.map((tr) => tr.number),
+      scored.map((tr) => tr.trial),
       best,
     );
   const adopt = () => {
@@ -251,8 +266,9 @@ function Adopt({
             className="rounded-md border border-line bg-surface px-2 py-1"
           >
             {scored.map((tr) => (
-              <option key={tr.number} value={tr.number}>
-                {t("trial.number", { number: tr.number })}
+              <option key={tr.trial} value={tr.trial}>
+                {t("trial.number", { number: tr.trial })} · {metricName(tr.metric)}{" "}
+                {tr.card.mean?.toFixed(4)} {tr.card.best && t("path.top")}
               </option>
             ))}
           </select>
@@ -286,7 +302,12 @@ function Results({ experimentId, paths, trial, pathError, preview }: TabProps) {
   const base = `/v1/experiments/${experimentId}/objects`;
   const trials = useApi<ObjectSet<Trial>>(`${base}/trial`);
   const measure = useApi<ObjectSet<Record<string, unknown>>>(`${base}/scoring_state`);
-  if (trials.error) return <p className="m-0 text-failed">{errorText(trials.error)}</p>;
+  if (trials.error)
+    return (
+      <p className="m-0 text-failed">
+        {errorText(trials.error)} <Retry />
+      </p>
+    );
   if (!trials.data) return null;
   if (!trials.data.items.length)
     return <p className="m-0 text-muted-foreground">{t("trial.none")}</p>;
@@ -304,7 +325,9 @@ function Results({ experimentId, paths, trial, pathError, preview }: TabProps) {
         />
       </details>
       {pathError ? (
-        <p className="m-0 text-failed">{pathError}</p>
+        <p className="m-0 text-failed">
+          {pathError} <Retry />
+        </p>
       ) : paths ? (
         <div className="flex min-w-0 flex-col gap-3">
           <TrialComparison
@@ -336,15 +359,7 @@ function Results({ experimentId, paths, trial, pathError, preview }: TabProps) {
         <p className="m-0 text-muted-foreground">{t("path.loading")}</p>
       )}
       {paths && trial && <ResultCharts experimentId={experimentId} paths={paths} trial={trial} />}
-      <Adopt
-        experimentId={experimentId}
-        trials={trials.data.items}
-        best={
-          ((measure.data?.items[0]?.best as { trial?: number } | undefined)?.trial ?? null) as
-            | number
-            | null
-        }
-      />
+      {paths && <Adopt experimentId={experimentId} paths={paths} />}
     </section>
   );
 }
@@ -356,12 +371,21 @@ function Data({ experimentId }: { experimentId: string }) {
     `/v1/experiments/${experimentId}/objects/data_facts`,
   );
   const snap = found.data?.items[0];
-  if (found.error) return <p className="m-0 text-failed">{errorText(found.error)}</p>;
+  if (found.error)
+    return (
+      <p className="m-0 text-failed">
+        {errorText(found.error)} <Retry />
+      </p>
+    );
   if (!snap) return null;
   if (snap.error) return <p className="m-0 text-failed">{snap.error}</p>;
   return (
     <div className="flex min-w-0 flex-col gap-3">
-      {facts.error && <p className="m-0 text-failed">{errorText(facts.error)}</p>}
+      {facts.error && (
+        <p className="m-0 text-failed">
+          {errorText(facts.error)} <Retry />
+        </p>
+      )}
       {facts.data?.items[0] && !facts.previous ? (
         <DataFactsView
           data={facts.data.items[0]}
@@ -405,7 +429,7 @@ export function ExperimentScreen({
   ready,
   reportError,
 }: TabProps & { tab: Tab; desk: Desk; ready: boolean; reportError?: string }) {
-  const startError = useBeginPlan(experimentId);
+  const { startError, now } = useBeginPlan(experimentId);
   const View = details[tab];
   const props = {
     experimentId,
@@ -429,7 +453,7 @@ export function ExperimentScreen({
           <View {...props} />
         ) : problem ? (
           <p role="alert" className="text-failed">
-            {problem}
+            {problem} <Retry />
           </p>
         ) : !ready ? (
           <p role="status">{t("desk.loading")}</p>
@@ -451,11 +475,19 @@ export function ExperimentScreen({
         ) : tab === "gallery" ? (
           <GalleryView desk={desk} />
         ) : (
-          <ExperimentOverview
-            desk={desk}
-            input={<Data experimentId={experimentId} />}
-            model={<ModelTab desk={desk} />}
-          />
+          <>
+            {now &&
+              (experimentControl(now) === "experiment_start" || now.turns.includes("ended")) && (
+                <div className="mb-2">
+                  <Adopt key={experimentId} experimentId={experimentId} paths={desk.paths} />
+                </div>
+              )}
+            <ExperimentOverview
+              desk={desk}
+              input={<Data experimentId={experimentId} />}
+              model={<ModelTab desk={desk} />}
+            />
+          </>
         )}
       </main>
     </>

@@ -21,6 +21,8 @@ import { TABS } from "@/lib/route";
 import { shownOf } from "@/lib/shown";
 import { textOf } from "@/lib/values";
 import { lookedOf } from "@/lib/figures";
+import { planRows, priorPlan, usePlanHistory } from "@/lib/planVersions";
+import { changeText } from "@/lib/experimentHistory";
 import { noteText } from "@/lib/work";
 
 export function WorkEvent({
@@ -29,6 +31,7 @@ export function WorkEvent({
   boxOnRight,
   showOnRight = false,
   reportLinks,
+  response,
   noteOnRight = null,
   onSeeNote,
   onAnswer,
@@ -51,6 +54,7 @@ export function WorkEvent({
   /** Whether the right shows what this line showed already. */
   showOnRight?: boolean;
   reportLinks?: ReactNode;
+  response?: AgentEvent;
   /** A server's line's place on the right: whether it shows already; null: none. */
   noteOnRight?: boolean | null;
   onSeeNote?: () => void;
@@ -105,6 +109,7 @@ export function WorkEvent({
     );
   };
   const data = event.data ?? {};
+  const { plans, version } = usePlanHistory();
   const time = <span className="text-note text-muted-foreground">{when(event.created_at)}</span>;
   // An experiment the line names that is not there: said so, with no way into it.
   const named = textOf(data.experiment_id);
@@ -150,6 +155,9 @@ export function WorkEvent({
   if (event.kind === "note") {
     const proposal = textOf(data.proposal_id);
     // A request handed to an experiment's worker: which experiment, and the way to talk there.
+    const plan =
+      data.kind === "plan" ? plans.find((p) => p.decision_id === data.decision_id) : undefined;
+    const changes = plan && planRows(plan, priorPlan(plans, plan.id)).filter((r) => r.changed);
     const handedTo = data.note === "handed" ? named : "";
     const name = handedTo && nameOf ? nameOf(handedTo) : null;
     // A figure the worker looked at: the way to it on the right.
@@ -164,6 +172,36 @@ export function WorkEvent({
             ? t("lib.handed", { name, agent: t(`agent.${textOf(data.to_agent)}`) })
             : noteText(event, axes)}
         </span>
+        {changes?.map((row) => {
+          const values = changeText(row);
+          return (
+            <span key={row.field}>
+              {t(`plan.item.${row.field}`)}{" "}
+              {values && (
+                <>
+                  {values.a} → {values.b}
+                </>
+              )}
+            </span>
+          );
+        })}
+        {plan && onShow && (
+          <Button
+            variant="link"
+            size="small"
+            onClick={() =>
+              onShow({
+                type: "plan",
+                id: String(plan.id),
+                title: t("versions.plan", { id: version(plan.id) }),
+                count: 1,
+                where: {},
+              })
+            }
+          >
+            {t("versions.plan", { id: version(plan.id) })}
+          </Button>
+        )}
         {proposal && seeButton(proposal)}
         {noteOnRight === true && <span>{t("reply.onRight")}</span>}
         {noteOnRight === false && onSeeNote && (
@@ -194,9 +232,18 @@ export function WorkEvent({
         className="flex flex-col gap-1 rounded-md border border-failed bg-surface px-3 py-2 text-body"
       >
         <span className="font-semibold text-failed">{t("work.event.failed")}</span>
-        {/* Its kind in the person's words when there is one, the server's text under it. */}
-        {has(`error.${textOf(data.code)}`) && <span>{t(`error.${textOf(data.code)}`)}</span>}
-        <span className="whitespace-pre-wrap text-xs text-muted-foreground">{event.text}</span>
+        <span>
+          {has(`error.${textOf(data.code)}`)
+            ? t(`error.${textOf(data.code)}`, { seconds: Number(data.seconds) })
+            : t("work.failedHint")}
+        </span>
+        {typeof data.retry_seconds === "number" && (
+          <span>{t("work.retryLater", { seconds: data.retry_seconds })}</span>
+        )}
+        <details className="text-xs text-muted-foreground">
+          <summary>{t("work.technical")}</summary>
+          <span className="whitespace-pre-wrap">{event.text}</span>
+        </details>
         {!event.closed_at && (
           <span>
             <Button size="small" onClick={() => onClose(event)}>
@@ -267,6 +314,20 @@ export function WorkEvent({
             </li>
           )}
         </ol>
+      )}
+      {response && event.closed_at && answered == null && (
+        <Button
+          variant="link"
+          size="small"
+          className="h-auto whitespace-normal text-left"
+          onClick={() =>
+            document
+              .querySelector(`[data-line="${response.id}"]`)
+              ?.scrollIntoView({ block: "center" })
+          }
+        >
+          {t("work.question.byText", { text: response.text.slice(0, 80) })}
+        </Button>
       )}
       {/* Not answered: the question closes and its worker hears it. */}
       {event.kind === "question" && onAnswer && !event.closed_at && (

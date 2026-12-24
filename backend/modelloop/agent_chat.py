@@ -59,6 +59,13 @@ class Showing(Model):
     title: Annotated[str, StringConstraints(max_length=200)] = ""
 
 
+class ScreenFocus(Model):
+    kind: Literal["layer", "history", "image", "reason"]
+    title: Annotated[str, StringConstraints(max_length=400)]
+    reference: Annotated[str, StringConstraints(max_length=400)]
+    trial: int | None = None
+
+
 class LookingAt(Model):
     """What the person was looking at when they wrote (sent with the words, so "this trial" and
     "this image" are understood; definition 10: what the right shows goes to the worker)."""
@@ -69,6 +76,7 @@ class LookingAt(Model):
     tab: Literal[TABS] | None = None
     trial: Annotated[int, Field(ge=1)] | None = None
     image: Annotated[str, StringConstraints(max_length=300)] | None = None
+    focus: ScreenFocus | None = None
     # Came to this worker from another's talk (a box's author): kept on the line.
     came_from: AgentName | None = None
     # The set of a type shown on the right.
@@ -520,9 +528,12 @@ def chats(db, experiment_id, agent):
             "updated_at": r["updated_at"],
             "lines": r["lines"],
             "title": r["title"],
+            "pending_question": r["pending_question"],
         }
         for r in db.execute(
-            "SELECT c.id, c.created_at, c.updated_at, (SELECT count(*) FROM agent_events e"
+            "SELECT c.id, c.created_at, c.updated_at, (SELECT text FROM agent_events q"
+            " WHERE q.chat_id=c.id AND q.kind='question' AND q.closed_at IS NULL"
+            " ORDER BY q.id DESC LIMIT 1) AS pending_question, (SELECT count(*) FROM agent_events e"
             " WHERE e.chat_id=c.id) AS lines, (SELECT text FROM agent_events e WHERE"
             " e.chat_id=c.id AND e.kind='human' ORDER BY e.id LIMIT 1) AS title"
             " FROM agent_chats c WHERE c.experiment_id IS ? AND c.agent=?"
@@ -907,3 +918,10 @@ def close_route(request: Request, agent: str, event_id: int):
         raise not_found("Event")
     close_line(db, row, actors.who_of(request))
     return event_out(line(db, event_id))
+
+
+def retry_notice(db, job_id, delay):
+    db.execute(
+        "UPDATE agent_events SET data_json=json_set(coalesce(data_json,'{}'),'$.retry_seconds',?) WHERE job_id=? AND kind='failed'",
+        (delay, job_id),
+    )

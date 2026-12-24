@@ -175,7 +175,7 @@ export function PlanOverview({
             {t("versions.history")}
           </Button>
         </div>
-        <PlanSummary values={values} metric={scoring?.values.metric} />
+        <PlanSummary experimentId={experimentId} values={values} metric={scoring?.values.metric} />
         {!plan.started && <span className={note}>{t("planEdit.goalHelp")}</span>}
         {!plan.started && (
           <p className="m-0 rounded bg-draft px-2 py-1">

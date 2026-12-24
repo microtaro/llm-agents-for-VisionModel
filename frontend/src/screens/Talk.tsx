@@ -20,7 +20,7 @@ import type {
   Shown,
 } from "@/api/types";
 import { Button } from "@/components/ui/button";
-import { t } from "@/i18n";
+import { t, when } from "@/i18n";
 import { calledName } from "@/lib/library";
 import { answeringJobs, answeringSince, doingWords, secondsSince, useNow } from "@/lib/elapsed";
 import { errorText } from "@/lib/errorText";
@@ -127,10 +127,14 @@ export function Talk({
   const lines = events.data?.events ?? [];
   const answering = Boolean(events.data?.answering);
   // This chat's answers going or waiting (a request's job is of the chat its line is in).
-  const jobs = useApi<JobList>(answering ? "/v1/jobs" : null);
+  const jobs = useApi<JobList>(answering || info?.answering ? "/v1/jobs" : null);
   const lineIds = new Set(lines.map((e) => e.id));
   const going = answeringJobs(jobs.data?.jobs ?? [], agent, lineIds);
   // Since when this answer was asked for, counted on while it goes.
+  const elsewhere = answeringJobs(jobs.data?.jobs ?? [], agent).find(
+    (j) => j.experiment_id === (place ?? null) && j.chat_id && j.chat_id !== chat,
+  );
+  const running = going.find((j) => j.state === "running");
   const asked = answeringSince(jobs.data?.jobs ?? [], agent, lineIds);
   const nowMs = useNow(answering);
   const [history, setHistory] = useState(false);
@@ -168,7 +172,12 @@ export function Talk({
   const boxOf = (id: string) => recent(id) ?? older.find((item) => item.data?.id === id)?.data;
   const boxes = (reply?.ids ?? []).map(boxOf).filter((b): b is Proposal => Boolean(b));
   const incomplete = boxes.length !== (reply?.ids.length ?? 0);
-  const switching = changingChat || proposals.previous || !proposals.data || incomplete;
+  const switching =
+    changingChat ||
+    Boolean(events.error || proposals.error) ||
+    proposals.previous ||
+    !proposals.data ||
+    incomplete;
   const failed = older.find((item) => item.error);
   const focused = focusedId ? boxOf(focusedId) : undefined;
   useEffect(() => {
@@ -282,6 +291,7 @@ export function Talk({
     };
   }, [latestReply, events.data?.chat_id]);
   // Opened with unread lines: at the first of them, once; afterwards a new line goes to the end.
+  const atBottom = useRef(true);
   const openedAt = useRef<string | null>(null);
   // Braces: scrollIntoView returns a promise in Chrome now, which React would take for the
   // effect's cleanup.
@@ -293,6 +303,7 @@ export function Talk({
       document.querySelector(`[data-line="${firstUnread.id}"]`)?.scrollIntoView({ block: "start" });
       return;
     }
+    if (openedAt.current === at && !atBottom.current) return;
     openedAt.current = at;
     end.current?.scrollIntoView({ block: "nearest" });
     // The line to show decides on its own; only a new line or worker moves.
@@ -310,7 +321,12 @@ export function Talk({
     followed.current = { chat: data.chat_id, line: newest };
     if (!before || before.chat !== data.chat_id) return;
     const fresh = data.events.filter((e) => e.id > before.line && e.kind !== "human");
-    if (fresh.length && !text.trim()) right.follow(fresh, false);
+    if (
+      fresh.length &&
+      !text.trim() &&
+      !document.querySelector('[role="dialog"][aria-modal="true"]')
+    )
+      right.follow(fresh, false);
     // Only new lines move it.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [events.data]);
@@ -412,6 +428,15 @@ export function Talk({
             <span className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
               {/* The count is on the icon; here what it is working on. */}
               {marks.working ? t("side.state.working") : ""}
+              {elsewhere?.chat_id && (
+                <Button
+                  size="small"
+                  variant="link"
+                  onClick={() => setChat(agent, elsewhere.chat_id!)}
+                >
+                  {t("work.otherChat")}
+                </Button>
+              )}
               {/* What waits is a decision, not a line of the talk: one press shows its line. */}
               {mine && (
                 <Button variant="link" size="small" onClick={() => toLineOfBox(mine)}>
@@ -460,6 +485,9 @@ export function Talk({
       )}
       <ol
         aria-label={t("work.conversation")}
+        onScroll={({ currentTarget: list }) => {
+          atBottom.current = list.scrollHeight - list.clientHeight - list.scrollTop < 24;
+        }}
         className="m-0 flex min-h-[160px] flex-1 list-none flex-col gap-2 overflow-y-auto px-3 py-2.5"
       >
         {/* What can be done here, shown first each time (not a line of the talk). */}
@@ -514,6 +542,11 @@ export function Talk({
           <WorkEvent
             key={event.id}
             event={event}
+            response={
+              event.kind === "question"
+                ? lines.find((e) => e.kind === "human" && e.data?.answer_to === event.id)
+                : undefined
+            }
             onSee={right.seeBox ?? toBox}
             boxOnRight={right.boxOnRight}
             showOnRight={right.shownOnRight(event)}
@@ -564,7 +597,10 @@ export function Talk({
           <Answering
             since={asked}
             nowMs={nowMs}
-            doing={doingWords(going.find((j) => j.state === "running"))}
+            doing={doingWords(running)}
+            last={running?.doing?.updated_at ?? running?.started_at}
+            limit={running?.limit_seconds}
+            started={running?.started_at}
             waiting={
               going[0] && !going.some((j) => j.state === "running") ? waitText(going[0]) : ""
             }
@@ -620,12 +656,18 @@ export function Talk({
 /** The answer going: for how long, what the worker is doing now, and stopping it where it is
  * seen. */
 function Answering({
+  started,
+  last,
+  limit,
   since,
   nowMs,
   doing,
   waiting,
   onStop,
 }: {
+  started?: string | null;
+  last?: string | null;
+  limit?: number;
   since: string | null;
   nowMs: number;
   doing: { now: string | null; done: string | null };
@@ -649,6 +691,17 @@ function Answering({
           </Button>
         )}
       </span>
+      {last && (
+        <span>
+          {t("work.lastActivity", { seconds: secondsSince(last, nowMs) })}{" "}
+          {limit != null &&
+            started &&
+            t("work.limit", {
+              seconds: limit,
+              at: when(new Date(Date.parse(started) + limit * 1000).toISOString()),
+            })}
+        </span>
+      )}
       {doing.now && <span className="pl-[18px]">{doing.now}</span>}
       {doing.done && <span className="pl-[18px]">{doing.done}</span>}
     </li>

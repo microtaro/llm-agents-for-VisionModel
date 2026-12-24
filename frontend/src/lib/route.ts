@@ -124,7 +124,18 @@ export function directParent(route: Route): Route {
     return { ...route, area: "output" };
   if (route.tab === "experiment" && route.image && route.category) {
     const { trial, against, compare, report, seed, category, offset } = route;
-    return { ...work, tab: "gallery", trial, against, compare, report, seed, category, offset };
+    return {
+      ...work,
+      tab: "gallery",
+      trial,
+      against,
+      compare,
+      report,
+      seed,
+      category,
+      offset,
+      order: route.order,
+    };
   }
   if ((route.tab === "gallery" || route.tab === "experiment") && route.report)
     return { ...work, tab: "report", report: route.report };
@@ -367,9 +378,11 @@ export function openModule(experimentId: string, trial: number, path = "", adjac
   );
 }
 
-export function backTitle(route: Route) {
+export function backTitle(route: Route, version: (id: string) => number | string = (id) => id) {
   switch (route.screen) {
     case "library":
+      if ((route.section === "models" || route.section === "shelf") && route.item)
+        return route.item;
       if (route.section) return t(`library.nav.${route.section}`);
       return t(route.papers ? "object.paper" : "library.nav.data");
     case "settings":
@@ -378,7 +391,7 @@ export function backTitle(route: Route) {
       return t("note.here", { trial: route.trial });
     case "objects":
       if (route.type === "plan") {
-        if (route.id) return t("versions.plan", { id: route.id });
+        if (route.id) return t("versions.plan", { id: version(route.id) });
         if (route.where.all) return t("versions.history");
       }
       if (structureTrial(route)) return String(route.where.module ?? t("desk.allModel"));

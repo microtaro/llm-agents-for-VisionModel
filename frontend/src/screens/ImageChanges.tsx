@@ -1,3 +1,4 @@
+import { useScreenFocus } from "@/lib/screenFocus";
 // Start with the distribution over all validation images. Only the selected
 // image needs pixels, masks and the two sets of annotations.
 import { useEffect, useState, type ReactNode } from "react";
@@ -259,8 +260,7 @@ export function ChangePreview({
       <CompareHeading data={data}>
         {full?.detail && first && (
           <span className={note} title={t("change.exampleRule")}>
-            {t("change.example", { image: first.sha.slice(0, 8) })} ·{" "}
-            {t(`change.${first.category}`)}
+            {t("change.example", { image: first.name })} · {t(`change.${first.category}`)}
           </span>
         )}
         <Button
@@ -326,6 +326,7 @@ export function ImageChanges({ experimentId, data }: { experimentId: string; dat
   const [zoom, setZoom] = useState(false);
   const trials = useApi<ObjectSet<TrialPath>>(`/v1/experiments/${experimentId}/objects/trial_path`);
   const row = data && !data.missing ? selectedExample(data) : undefined;
+  useScreenFocus(row ? { kind: "image", reference: row.sha, title: row.name } : undefined);
   useEffect(() => {
     if (!data || data.missing || !row || data.detail) return;
     go(selectionRoute(experimentId, data, data.category, row.sha), "select");
@@ -437,6 +438,7 @@ export function ImageChanges({ experimentId, data }: { experimentId: string; dat
               })}
             </span>
           </CompareHeading>
+          {data.count > 0 && <span className={note}>{t("change.order")}</span>}
           {!data.count && <p className="m-0 text-muted-foreground">{t("change.empty")}</p>}
           {data.detail && row && (
             <>
@@ -461,7 +463,7 @@ export function ImageChanges({ experimentId, data }: { experimentId: string; dat
                   <ArrowRight className="size-4" />
                 </Button>
                 <span className={note} title={row.sha}>
-                  {row.sha.slice(0, 8)}
+                  {row.name}
                 </span>
                 <div className="ml-auto flex flex-wrap gap-1.5">
                   {data.detail.after.boxes &&
@@ -510,10 +512,13 @@ export function ImageChanges({ experimentId, data }: { experimentId: string; dat
                   >
                     <img
                       className="h-14 w-full object-contain"
-                      alt={item.sha.slice(0, 8)}
+                      alt={item.name}
                       src={`/v1/experiments/${experimentId}/images/${item.sha}?width=180`}
                     />
                     <span className="flex items-center gap-1 text-xs tabular-nums">
+                      <span className="min-w-0 truncate" title={item.name}>
+                        {item.name}
+                      </span>
                       <Dot color={colors[item.category]} />
                       {item.before} → {item.after}
                     </span>

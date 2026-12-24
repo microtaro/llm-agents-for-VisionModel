@@ -7,7 +7,7 @@ import { Confirm } from "@/components/ui/dialog";
 import { t } from "@/i18n";
 import { decideLabel } from "@/lib/decisions";
 import { errorText } from "@/lib/errorText";
-import { applyBox, declineBox, proposalEdits } from "@/lib/propose";
+import { applyBox, declineBox, fitsBudget, proposalEdits } from "@/lib/propose";
 import { type Choice, choicesOf, needsConfirmation } from "@/lib/talk";
 import { budgetText } from "@/lib/now";
 import { textOf } from "@/lib/values";
@@ -50,7 +50,9 @@ export function BoxChoices({
   onDecided?: (box: Proposal) => void;
 }) {
   const [ready, setReady] = useState<Record<string, boolean>>({});
-  const reportReady = useCallback((id: string, valid: boolean) => {
+  const [runs, setRuns] = useState<Record<string, number>>({});
+  const reportReady = useCallback((id: string, valid: boolean, count: number) => {
+    setRuns((old) => (old[id] === count ? old : { ...old, [id]: count }));
     setReady((old) => (old[id] === valid ? old : { ...old, [id]: valid }));
   }, []);
   const [busy, setBusy] = useState(false);
@@ -59,6 +61,19 @@ export function BoxChoices({
   const multiple = boxes.length > 1;
   const choices = choicesOf(boxes);
   const waiting = boxes.filter((box) => box.waiting);
+  const trials = waiting.filter((b) => b.tool === "trial_run");
+  const experiment = trials[0]?.experiment_id;
+  const progress = useApi<ObjectSet<ExperimentNow>>(
+    trials.length > 1 && experiment ? `/v1/experiments/${experiment}/objects/experiment_now` : null,
+  );
+  const budget = progress.data?.items[0]?.status.budget;
+  const exceeds =
+    trials.length > 1 &&
+    budget &&
+    !fitsBudget(
+      budget,
+      trials.reduce((sum, b) => sum + (runs[b.id] ?? 0), 0),
+    );
   const group = waiting.length < boxes.length ? "rest" : boxes.length === 2 ? "two" : "many";
 
   // Apply in order. The server rechecks the premise and the line at each step.
@@ -67,6 +82,7 @@ export function BoxChoices({
     const apply = choice.what === "do" || choice.what === "all";
     const selected = choice.boxes;
     if (
+      (choice.what === "all" && exceeds) ||
       selected.some((box) => !waiting.some((b) => b.id === box.id) || (apply && !ready[box.id]))
     ) {
       toast.error(t("error.reply_changed"));
@@ -118,7 +134,10 @@ export function BoxChoices({
           const apply = what === "do" || what === "all";
           const box = targets[0];
           const disabled =
-            busy || !targets.length || targets.some((b) => !b.waiting || (apply && !ready[b.id]));
+            busy ||
+            (what === "all" && Boolean(exceeds)) ||
+            !targets.length ||
+            targets.some((b) => !b.waiting || (apply && !ready[b.id]));
           return (
             <li key={index} className="flex flex-wrap items-center gap-1.5">
               <Button
@@ -153,6 +172,7 @@ export function BoxChoices({
         })}
       </ol>
       <span className="text-xs text-muted-foreground">
+        {exceeds && <span className="block text-failed">{t("reply.groupExcess")}</span>}
         {multiple && waiting.length < boxes.length && (
           <span className="block">{t("reply.remaining", { count: waiting.length })}</span>
         )}

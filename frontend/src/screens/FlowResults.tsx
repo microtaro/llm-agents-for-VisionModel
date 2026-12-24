@@ -123,7 +123,10 @@ export function FlowResults({
       {(explanation || warning || account || card.scored !== card.runs) && (
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line pt-2 text-body leading-relaxed">
           {explanation && (
-            <span data-measure-state={explanation}>{t(`map.outcome.${explanation}`)}</span>
+            <span data-measure-state={explanation}>
+              {name} · {t(`map.outcome.${explanation}`)}{" "}
+              {base && t("summary.samples", { base: base.card.scored, trial: card.scored })}
+            </span>
           )}
           {warning && <SelectionCaution desk={d} />}
           {card.scored !== card.runs && (

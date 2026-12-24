@@ -1,3 +1,4 @@
+import { usePlanHistory } from "@/lib/planVersions";
 import { useRef, useLayoutEffect, type ReactNode } from "react";
 import { frameCounts } from "@/lib/framePlot";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Minus, Plus } from "lucide-react";
@@ -33,6 +34,7 @@ export function MethodOverview({
   desk: Desk;
   counts?: Record<string, number>;
 }) {
+  const { version } = usePlanHistory();
   const path = d.path!,
     { route, base } = d,
     id = route.experimentId,
@@ -43,7 +45,14 @@ export function MethodOverview({
   const match =
     route.seed == null ||
     (route.seed === run?.seed && (!base || route.seed === base.measured?.seed));
-  const reading = match ? accountFor(d)?.reading : undefined;
+  const report = match ? accountFor(d) : undefined;
+  const reading = report?.reading;
+  const progress = useApi<import("@/api/types").ObjectSet<import("@/api/types").ExperimentNow>>(
+    !run ? `/v1/experiments/${id}/objects/experiment_now` : null,
+  );
+  const ongoing = progress.previous
+    ? []
+    : (progress.data?.items[0]?.runs.filter((r) => r.trial === trial) ?? []);
   const method = (area: string) => reading?.method.find((m) => m.area === area);
   const header =
     reading?.question || path.before?.candidate?.aim || path.proposal?.title || card.aim;
@@ -393,16 +402,29 @@ export function MethodOverview({
                   type: "plan",
                   id: String(path.plan_id),
                   where: {},
-                  title: t("versions.plan", { id: path.plan_id }),
+                  title: t("versions.plan", { id: version(path.plan_id) }),
                 },
                 "visit",
               )
             }
           >
-            {t("versions.plan", { id: path.plan_id })}
+            {t("versions.plan", { id: version(path.plan_id) })}
             <ArrowUpRight className="size-4" />
           </Button>
         </div>
+        {report && reading && (
+          <Button
+            variant="link"
+            onClick={() =>
+              go(
+                { screen: "experiment", experimentId: id, tab: "report", report: report.number },
+                "visit",
+              )
+            }
+          >
+            {t("flow.reportSource", { n: report.number })}
+          </Button>
+        )}
         {header && <h2 className="m-0 text-[1.28rem] leading-snug">{header}</h2>}
         {agreed?.goal && agreed.goal !== header && (
           <details className={muted}>
@@ -420,7 +442,14 @@ export function MethodOverview({
         </div>
         {!run ? (
           <div className="flex flex-col items-start gap-2">
-            <b>{t(`map.outcome.${card.outcome}`)}</b>
+            <b>
+              {ongoing.length
+                ? t("now.server", {
+                    running: ongoing.filter((r) => r.state === "running").length,
+                    queued: ongoing.filter((r) => r.state === "queued").length,
+                  })
+                : t(`map.outcome.${card.outcome}`)}
+            </b>
             {header !== card.aim && <span>{card.aim}</span>}
             <span className={muted}>
               {t("synthesis.scored", { total: card.runs, scored: card.scored })}

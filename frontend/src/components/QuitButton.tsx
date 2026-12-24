@@ -36,7 +36,6 @@ export function QuitButton() {
         title={t("quit.title")}
         footer={
           <>
-            <Button onClick={() => setAsking(false)}>{t("common.cancel")}</Button>
             <Button
               variant="primary"
               onClick={async () => {
@@ -51,6 +50,7 @@ export function QuitButton() {
             >
               {t("quit.confirm")}
             </Button>
+            <Button onClick={() => setAsking(false)}>{t("common.cancel")}</Button>
           </>
         }
       >

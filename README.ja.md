@@ -6,7 +6,7 @@
 
 **AIエージェントと一緒に、既存の画像モデルを手元のデータで訓練・評価し、用途に合わせて改良できます。**
 
-**Windows で閲覧・相談・計画、Linux でモデル実行にも対応 · v0.1.6 プレビュー版**　[起動する](#起動する) · [操作動画](#操作動画) · [自分の画像で試す](#自分の画像で試す)
+**Linux 対応（Windows では WSL2 を使用） · v0.1.7 プレビュー版**　[起動する](#起動する) · [操作動画](#操作動画) · [自分の画像で試す](#自分の画像で試す)
 
 開発初期のため、不具合が残っている可能性があります。今後も修正と機能改善を続けます。
 
@@ -96,44 +96,31 @@ LLMは学習曲線や誤判定を手がかりに、**モデルの構造や学習
 
 ## 起動する
 
-Windows x64 では WSL やコンテナを使わず、保存した学習曲線や予測画像の比較、AI との相談、計画や提案の保存ができます。画面上部の「閲覧・相談・計画」が目印です。候補のモデルを計画に残せます。学習、推論、性能測定、重みの取得を伴う棚への追加は Linux で行います。担当に任せた試行も Windows では提案のまま保留します。
+**Windows で使う場合**　WSL2 の Linux ターミナルで以下の手順を実行し、同じ PC の Windows ブラウザで[ライブラリ](http://127.0.0.1:3116/)を開きます。会話、計画、実験結果は WSL2 側の `var/` に保存されます。閲覧や相談のために記録をコピーする必要はありません。AI の CLI も WSL2 側に用意します。
 
-### 初回の準備
+1. Linux に [uv](https://docs.astral.sh/uv/) と [Bubblewrap](https://github.com/containers/bubblewrap)（`bwrap`）を用意します。ユーザー名前空間を作れる環境が必要です。PyTorch と torchvision はCPU版で、画面はビルド済みです。
+2. Git を用意し、書き込みできる場所で次のコマンドを実行します。
 
-[Git](https://git-scm.com/) と [uv](https://docs.astral.sh/uv/) を用意し、書き込みできる場所で次のコマンドを実行します。画面はビルド済みです。
+   ```sh
+   git clone https://github.com/microtaro/llm-agents-for-VisionModel.git
+   cd llm-agents-for-VisionModel
+   sh start.sh
+   ```
 
-```sh
-git clone https://github.com/microtaro/llm-agents-for-VisionModel.git
-cd llm-agents-for-VisionModel
-```
-
-**Windows x64** では Windows 版の uv を使い、PowerShell で次を実行します。
-
-```powershell
-.\start.cmd
-```
-
-**Linux** では [Bubblewrap](https://github.com/containers/bubblewrap)（`bwrap`）を用意します。ユーザー名前空間を作れる環境が必要です。配布版の PyTorch と torchvision は CPU 版です。
-
-```sh
-sh start.sh
-```
-
-初回は Python と必要なライブラリを取得します。起動後に[ライブラリ](http://127.0.0.1:3116/)を開きます。ポート3116を使うアプリは同時に1つだけ起動できます。終了には画面の電源ボタンを使います。記録の閲覧に AI の契約は不要です。初めて使うときは[表示灯の画像](#動画の画像で試す)で計画を作れます。
-
-### 既存の記録を別の PC で開く
-
-両方のアプリを終了し、同じ公開版の新しいフォルダに、元の `var/` 全体のコピーを置きます。画像や試行の出力も必要です。Linux から Windows へはリンク先の実ファイルも含めてコピーします。コピーした記録を開くには、移動先で上記の起動コマンドを実行します。Windows で作った提案を Linux に持ち帰る場合も同様です。記録の自動同期や統合はありません。既存の記録に上書きせず、一方ずつ作業してください。
+3. 初回に Python と必要なライブラリを取得します。起動後に[ライブラリ](http://127.0.0.1:3116/)を開きます。ポート3116を使うアプリは同時に1つだけ起動できます。終了には画面の電源ボタンを使います。
 
 ### 更新する
 
-処理が終わったらアプリを終了し、`var/` をバックアップします。Git で取得したフォルダで次のコマンドを実行し、Windows では `.\start.cmd`、Linux では `sh start.sh` で再起動します。
+Windows 単体での起動は終了しました。すでに WSL2 を使っている場合は、そのまま同じフォルダで更新できます。以前 Windows 単体で作成した記録は WSL2 に自動で移りません。元のフォルダは保管してください。
+
+実行中の処理が終わったらアプリを終了し、記録が入っている `var/` をバックアップします。最初に Git で取得した `llm-agents-for-VisionModel` フォルダで次のコマンドを実行します。
 
 ```sh
 git pull --ff-only
+sh start.sh
 ```
 
-以前のフォルダに `.git` がない場合は別の場所に新しくクローンし、初回起動の前に記録をコピーしてください。
+以前のフォルダに `.git` がない場合は、別の場所に新しくクローンします。記録を引き継ぐには、初回起動の前に以前の `var/` を新しいフォルダの直下にコピーします。
 
 ### 日本語に切り替える
 
@@ -153,15 +140,9 @@ Claude Code を使う場合は「設定」で [Claude Opus 5.6](https://platform
 backend/.venv/bin/python -I examples/indicator_lights.py
 ```
 
-Windows の PowerShell では次を実行します。
-
-```powershell
-.\backend\.venv\Scripts\python.exe -I -X utf8 examples\indicator_lights.py
-```
-
 ライブラリを再読み込みし、**Indicator lights** を開いて **このデータで実験** を選びます。内訳は学習用72枚、モデル選定用30枚、学習中の監視用18枚、最終テスト用15枚です。
 
-実験の名前と目的を入力します。Windows なら「このデータで比較するモデルと、次に試す条件を提案して」と担当に相談できます。以降の学習例は Linux で実行します。学習済みモデルを使う場合は [MobileNetV3 の依頼例](docs/models.ja.md#モデルの選び方)へ進みます。動画の実験を試す場合は、担当にこう依頼します。
+実験の名前と目的を入力します。学習済みモデルを使う場合は [MobileNetV3 の依頼例](docs/models.ja.md#モデルの選び方)へ進みます。動画の実験を試す場合は、担当にこう依頼します。
 
 > 表示灯を赤・緑・青の3色に分けて。モデル選定用の正解率90%以上が目標。CPUで1回だけ、画像全体のRGBの平均を使う線形分類器から試して。暗い表示灯で、学習前と学習後の予測を見せて。最終テストはまだ使わないで。
 
@@ -178,12 +159,6 @@ Windows の PowerShell では次を実行します。
 ```sh
 backend/.venv/bin/python -I -m modelloop snapshot coco ./my-dataset \
   --val-select 8 --val-watch 6 --test 8 --seed 0
-```
-
-Windows の PowerShell では次を実行します。
-
-```powershell
-.\backend\.venv\Scripts\python.exe -I -X utf8 -m modelloop snapshot coco .\my-dataset --val-select 8 --val-watch 6 --test 8 --seed 0
 ```
 
 この例ではモデル選定用に8枚、学習中の監視用に6枚、最終テスト用に8枚を確保し、残りを学習に使います。学習用の画像が十分残るように枚数を調整してください。すべての物体に領域の正解がある場合は、`--masks` を付けて取り込めます。

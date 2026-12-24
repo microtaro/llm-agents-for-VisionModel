@@ -3,7 +3,7 @@ import json
 import logging
 import statistics
 
-from . import box, models, plans, remote, runner, shelf, snapshot, system
+from . import box, models, plans, remote, runner, shelf, snapshot
 from .db import now
 from .experiments import experiment_row
 from .jobs import active_jobs
@@ -69,8 +69,6 @@ def ask(db, jobs, experiment_id):
     """After the plan is written: each model it names that has no measure on its machine and none
     going is measured (a job measure). A model whose prediction a forward does not time is not
     (models.predict_line). The jobs asked for."""
-    if not system.MODEL_EXECUTION:
-        return []
     where = plans.machine_of(db, experiment_id)
     going = _going(db, experiment_id)
     asked = []

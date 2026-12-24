@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Improve existing vision models · LLM Agents for VisionModel</title>
-<meta name="description" content="Train and improve pretrained vision models with AI agents. Choose from 78 models and components, including ResNet, Faster R-CNN, SAM 3 and DINOv3. Review and plan on Windows · Run models on Linux.">
+<meta name="description" content="Train and improve pretrained vision models with AI agents. Choose from 78 models and components, including ResNet, Faster R-CNN, SAM 3 and DINOv3. Run on Linux or use WSL2 and a Windows browser on the same PC.">
 <link rel="icon" href="media/visionmodel.png">
 <script>if (location.hash === "#ja") document.documentElement.lang = "ja"</script>
 <style>
@@ -142,6 +142,7 @@ button{min-height:48px}
 <h1><span lang="en">Improve existing vision models on your own images</span><span lang="ja">訓練と評価を重ねて、<span>既存の画像モデルを改良する</span></span></h1>
 <p class="lead"><span lang="en">An AI agent fine-tunes and evaluates a pretrained model on your images. You set the goal and run budget. Within those limits, the LLM is free to form hypotheses and choose what to try next.</span><span lang="ja">AIエージェントが手元の画像で学習済みモデルを訓練・評価します。目標と実行回数の上限を決めると、LLMは自分で仮説を立て、任された範囲で試す方法や順番を自由に選びます。</span></p>
 <p class="lead"><span lang="en">The <strong>experiment ontology</strong> links plans, hypotheses, trials, evaluations and decisions so you can follow the work at the level of detail you need. Read a report for the findings or open a trial to see what changed and how the agent measured it.</span><span lang="ja">その過程を人が追いやすいように、計画・仮説・試行・評価・決定の関係を<strong>実験のオントロジー</strong>として定義しています。「何が分かったか」は報告で、「何を変え、どう測ったか」は個々の試行で確認できます。</span></p>
+<p class="lead"><span lang="en">On Windows, start the app in WSL2 and open it in your Windows browser. You can review results and plan your next trial without copying records.</span><span lang="ja">Windows では WSL2 で本体を起動し、同じ PC のブラウザで操作します。記録をコピーせずに、結果の確認や次の試行の相談ができます。</span></p>
 <section class="catalog">
 <h2><span lang="en">78 pretrained models and components</span><span lang="ja">対応モデル・部品は全78種</span>
 <a lang="en" href="https://github.com/microtaro/llm-agents-for-VisionModel/blob/main/docs/models.md">Full catalog ↗</a>
@@ -246,7 +247,7 @@ button{min-height:48px}
 </tbody></table>
 </section>
 </main>
-<footer><span lang="en">Review and plan on Windows · Run models on Linux · v0.1.6 preview<br>This early preview may contain bugs. We’re continuing to fix issues and improve features.</span><span lang="ja">Windows で閲覧・相談・計画、Linux でモデル実行にも対応 · v0.1.6 プレビュー版<br>開発初期のため、不具合が残っている可能性があります。今後も修正と機能改善を続けます。</span><a id="guide" href="https://github.com/microtaro/llm-agents-for-VisionModel/blob/main/README.md"><span lang="en">Installation and example data on GitHub ↗</span><span lang="ja">起動手順とサンプルをGitHubで見る ↗</span></a></footer>
+<footer><span lang="en">Linux, including WSL2 on Windows · v0.1.7 preview<br>This early preview may contain bugs. We’re continuing to fix issues and improve features.</span><span lang="ja">Linux 対応（Windows では WSL2 を使用） · v0.1.7 プレビュー版<br>開発初期のため、不具合が残っている可能性があります。今後も修正と機能改善を続けます。</span><a id="guide" href="https://github.com/microtaro/llm-agents-for-VisionModel/blob/main/README.md"><span lang="en">Installation and example data on GitHub ↗</span><span lang="ja">起動手順とサンプルをGitHubで見る ↗</span></a></footer>
 <script>
 const video = document.querySelector("video")
 const scenes = [...document.querySelectorAll("[data-time]")]

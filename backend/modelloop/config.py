@@ -1,4 +1,4 @@
-"""Desktop preview. All data lives under the installation directory."""
+"""Linux preview. All data lives under the installation directory."""
 
 import tomllib
 from pathlib import Path

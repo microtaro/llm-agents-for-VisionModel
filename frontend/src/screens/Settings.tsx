@@ -42,7 +42,7 @@ export interface AppSettings {
   /** The groups the settings are shown in, in order, from the server. */
   groups: [string, string[]][];
   /** This machine's facts: the software's version and the memory free now, in MB. */
-  machine: { version: string; free_memory_mb: number | null; model_execution: boolean };
+  machine: { version: string; free_memory_mb: number | null };
 }
 
 export function Settings({ children, stages }: { children: ReactNode; stages?: ReactNode }) {
@@ -109,11 +109,7 @@ export function Settings({ children, stages }: { children: ReactNode; stages?: R
                 {t("app.version", { version: form.machine.version })}
               </span>
             )}
-            {form && (
-              <span className="text-small text-muted-foreground">
-                {t(form.machine.model_execution ? "app.execution" : "app.reviewDetail")}
-              </span>
-            )}
+            <span className="text-small text-muted-foreground">{t("app.linuxOnly")}</span>
             {/* The memory free now: what the answers and runs wait for. */}
             {form?.machine.free_memory_mb != null && (
               <span

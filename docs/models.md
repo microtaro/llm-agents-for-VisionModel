@@ -2,7 +2,7 @@
 
 # Choosing, training and improving pretrained models
 
-The model shelf in preview v0.1.6 starts with **78 vision models and components**. Pick a task to find the model IDs and weights you can use in a plan.
+The model shelf in preview v0.1.7 starts with **78 vision models and components**. Pick a task to find the model IDs and weights you can use in a plan.
 
 | What should the model do? | Models and components | Examples |
 | --- | --- | --- |
@@ -19,8 +19,6 @@ Some models serve several tasks. For example, 18 of the 58 entries under Detecti
 For example, to test whether you can speed up inference while preserving accuracy, compare accuracy and inference time per image on the same PC before and after the change. The [indicator light experiment](#fine-tuning-on-indicator-lights) below measures how the choice of layers to train affects accuracy.
 
 ## Choosing a model
-
-On Windows, explore the catalog and save candidates in your plan. Use Linux to run models, benchmark them or check new additions to the shelf.
 
 1. [Start the app](../README.md#run-locally). Go to **Library → Models → [Model shelf](http://127.0.0.1:3116/#/shelf)**. Browse by task or search by name. Open a model and expand **Sources, license and shelf management** to check where its weights come from.
 2. Create an experiment with your dataset. In **Plan → Models, responsibilities and run settings → Models used**, click **Choose** (or **Correct** if a choice is already there). Pick one model to experiment with its architecture or training, or two to six to compare first and continue with the best one.

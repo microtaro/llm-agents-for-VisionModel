@@ -475,8 +475,6 @@ export interface Proposal {
   state: "open" | "applying" | "applied" | "declined" | "failed" | "withdrawn";
   /** What the state says, as the server counts it. */
   waiting: boolean;
-  /** May be reviewed or declined here, but needs an execution environment to apply. */
-  execution_blocked?: boolean;
   trouble: boolean;
   decided: boolean;
   created_at: string;
@@ -584,7 +582,7 @@ export interface Job {
   title: string;
   run_id: string | null;
   request_event_id: number | null;
-  wait_reason: "slots" | "memory" | "same_agent" | "machine" | "execution" | null;
+  wait_reason: "slots" | "memory" | "same_agent" | null;
   /** Held for memory: how much is free and how much it waits for, in MB (null: not known). */
   memory?: { free_mb: number | null; need_mb: number };
   error: string | null;

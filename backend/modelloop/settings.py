@@ -9,7 +9,6 @@ from dataclasses import dataclass
 from fastapi import APIRouter, Request
 from pydantic import Field, StrictFloat, StrictInt
 
-from . import system
 from .actors import who_of
 from .db import now
 from .errors import ApiError, Model
@@ -268,7 +267,7 @@ def _settings_view(current):
         **current,
         "ranges": ranges(),
         "groups": GROUPS,
-        "machine": {**machine(), "model_execution": system.MODEL_EXECUTION},
+        "machine": machine(),
     }
 
 

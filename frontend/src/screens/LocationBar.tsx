@@ -118,11 +118,6 @@ export function LocationBar(props: ExperimentPlace | { library: true; settings: 
         </div>
       )}
       <div className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-x-3.5 gap-y-1 @max-[62rem]/header:gap-x-1">
-        {data?.machine.model_execution === false && (
-          <span className="rounded bg-table px-2 py-1 text-small" title={t("app.reviewDetail")}>
-            {t("app.review")}
-          </span>
-        )}
         {!isLibrary && (
           <Button
             variant="link"

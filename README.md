@@ -6,7 +6,7 @@
 
 **Train, evaluate and improve existing vision models on your own images with AI agents.**
 
-**Linux only · v0.1.2 preview** · [Run locally](#run-locally) · [Video](#video) · [Use your own images](#use-your-own-images)
+**Linux only · v0.1.3 preview** · [Run locally](#run-locally) · [Video](#video) · [Use your own images](#use-your-own-images)
 
 This early preview may contain bugs. We’re continuing to fix issues and improve features.
 
@@ -126,6 +126,10 @@ Give the experiment a name and a goal. To start from pretrained weights, try the
 > Classify each light as red, green or blue. Aim for at least 90% accuracy on the selection set. Use one CPU run. Start with a linear classifier on the average RGB values. Show me a dim light before and after training. Leave the final test untouched.
 
 Review the plan before starting. The script recreates the inputs. A new agent run can choose different training details and produce different results.
+
+### Choosing proposals in chat
+
+Each chat has one active question or set of proposals. Click a button or send its number. With two proposals, choose **1** for A, **2** for B, **3** for both, or **4** for neither. After choosing A, B keeps number **2**. The group buttons then apply only to the remaining proposals. Both ways use your edited values and show the same confirmations.
 
 ## Use your own images
 

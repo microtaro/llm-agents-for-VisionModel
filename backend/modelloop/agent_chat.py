@@ -253,6 +253,7 @@ def waiting_lines(db, experiment_id):
     the oldest first."""
     return db.execute(
         "SELECT * FROM agent_events WHERE experiment_id IS ? AND closed_at IS NULL"
+        " AND chat_id IN (SELECT id FROM agent_chats WHERE deleted_at IS NULL)"
         f" AND kind IN ({','.join('?' * len(WAITING))}) ORDER BY id",
         (experiment_id, *WAITING),
     )
@@ -324,8 +325,32 @@ def add(db, experiment_id, agent, kind, text, by_actor=None, chat_id=None, **ext
             by_actor = (
                 actors.SERVER if kind in ("note", "failed") else actors.agent(agent)
             )
-        if kind == "question":
+        data = extra.get("data") or {}
+        links = data.get("proposal_ids", [])
+        ids = []
+        if kind == "question" or extra.get("made"):
+            from .proposals import offer
+
             close_questions(db, chat_id)
+            asking = kind == "question"
+            ids = offer(
+                db,
+                chat_id,
+                [] if asking else extra["made"],
+                [] if asking else extra.get("keep", []),
+            )
+        elif links:
+            # The worker points back to a pending choice ("do both"). Show the same
+            # choices here, including the decided slots. A plain answer changes nothing.
+            current = current_reply(db, chat_id)
+            if current and set(links).intersection(current["ids"]):
+                ids = current["ids"]
+        if links or ids:
+            extra["data"] = {
+                **data,
+                "offer_ids": ids,
+                "proposal_ids": list(dict.fromkeys(ids + links)),
+            }
         db.execute("UPDATE agent_chats SET updated_at=? WHERE id=?", (now(), chat_id))
         db.execute(
             "INSERT INTO agent_events(experiment_id,agent,kind,text,by_actor,created_at,"
@@ -507,20 +532,9 @@ def chats(db, experiment_id, agent):
     ]
 
 
-def has_values(data):
-    """Whether a question's options carry values (a plan, a place to start again from, a word
-    for a label; definitions 26.4, 33.3): its words alone do not answer it."""
-    return any(
-        o.get("plan") or o.get("start") or o.get("alias")
-        for o in (data or {}).get("options") or []
-        if isinstance(o, dict)
-    )
-
-
 def close_questions(db, chat_id, only_plain=False):
-    """The chat's open questions closed: by a newer question (it replaces them), or, only_plain,
-    by the person's words (they answer a question of words; one with values stays open until
-    it is answered, replaced or its plan changes). The ids closed, oldest first."""
+    """Only free-form questions close on a message. A request for an explanation of
+    numbered choices leaves those choices available until answered or replaced."""
     closed = []
     with db.transaction():
         for row in db.execute(
@@ -528,7 +542,7 @@ def close_questions(db, chat_id, only_plain=False):
             " AND closed_at IS NULL ORDER BY id",
             (chat_id,),
         ):
-            if not (only_plain and has_values(json.loads(row["data_json"] or "{}"))):
+            if not (only_plain and json.loads(row["data_json"] or "{}").get("options")):
                 close_event(db, row["id"])
                 closed.append(row["id"])
     return closed
@@ -558,9 +572,10 @@ def reopen_question(db, line_id):
     row = line(db, answered)
     row = row if row and row["kind"] == "question" else None
     data = row and reopened(json.loads(row["data_json"] or "{}"))
-    # A newer question of its chat replaced it.
+    # A newer question or proposal in its chat replaced it.
     newer = row and db.one(
-        "SELECT 1 FROM agent_events WHERE kind='question' AND id>? AND chat_id IS ?",
+        "SELECT 1 FROM agent_events WHERE (kind='question' OR json_array_length(data_json, '$.offer_ids')>0)"
+        " AND id>? AND chat_id IS ?",
         (answered, row["chat_id"]),
     )
     if not row or data is None or newer:
@@ -729,6 +744,43 @@ EXPERIMENT = "/experiments/{experiment_id}/agents/{agent}"
 LIBRARY = "/library/agents/{agent}"
 
 
+def current_reply(db, chat_id):
+    """Only one line owns the numbers, even when several lines link to the same choices."""
+    from .proposals import chat_box_states
+
+    chat = chat_row(db, chat_id)
+    if not chat or chat["deleted_at"]:
+        return None
+    # Before offer_ids, a proposal was displayed on its first mention in this chat.
+    # A later link to it did not offer it again.
+    states = chat_box_states(db, chat_id)
+    latest = None
+    seen = set()
+    for row in db.execute(
+        "SELECT id, kind, closed_at, json_extract(data_json, '$.offer_ids') AS offered,"
+        " json_extract(data_json, '$.proposal_ids') AS linked FROM agent_events"
+        " WHERE chat_id=? AND (kind='question' OR json_array_length(data_json, '$.proposal_ids')>0)"
+        " ORDER BY id",
+        (chat_id,),
+    ):
+        links = json.loads(row["linked"] or "[]")
+        ids = (
+            json.loads(row["offered"])
+            if row["offered"]
+            else [key for key in links if key in states and key not in seen]
+        )
+        seen.update(links)
+        if row["kind"] == "question":
+            latest = None if row["closed_at"] else {"line": row["id"], "ids": []}
+        elif ids:
+            latest = (
+                {"line": row["id"], "ids": ids}
+                if any(states.get(key) == "open" for key in ids)
+                else None
+            )
+    return latest
+
+
 @router.get(EXPERIMENT + "/events")
 @router.get(LIBRARY + "/events")
 def events_route(request: Request, agent: str, chat: int | None = None):
@@ -744,8 +796,13 @@ def events_route(request: Request, agent: str, chat: int | None = None):
         for row in waiting_lines(db, place)
         if row["chat_id"] == chat_id and recent and row["id"] < recent[0]["id"]
     ]
+    reply = current_reply(db, chat_id)
+    if reply and reply["ids"] and recent and reply["line"] < recent[0]["id"]:
+        earlier.append(line(db, reply["line"]))
+        earlier.sort(key=lambda r: r["id"])
     return {
         "chat_id": chat_id,
+        "reply": reply,
         "events": [event_out(r) for r in earlier + recent],
         "answering": answering(db, place, agent, chat_id),
     }

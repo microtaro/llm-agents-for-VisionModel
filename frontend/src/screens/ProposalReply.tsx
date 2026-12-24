@@ -2,43 +2,37 @@
 // the proposal was made in the talk, so it is decided there. What it does (its preview), the
 // worker's reason, then the numbered options. Once decided, a record in one line, its contents on
 // asking.
-import { useState } from "react";
-import { toast } from "sonner";
+import { useLayoutEffect, useState } from "react";
 import type { AgentInfo, ExperimentNow, ObjectSet, Proposal } from "@/api/types";
 import { Button } from "@/components/ui/button";
 import { t, when } from "@/i18n";
-import { decideLabel, workersAnswering } from "@/lib/decisions";
+import { workersAnswering } from "@/lib/decisions";
 import { errorText } from "@/lib/errorText";
 import { experimentStopping, reasonsText } from "@/lib/now";
 import { JobsButton } from "./WorkJobs";
-import { applyBox, declineBox, MAX_RUNS, proposalEdits, runSeeds } from "@/lib/propose";
+import { MAX_RUNS, runSeeds } from "@/lib/propose";
 import { afterOf, withdrawnWhy } from "@/lib/talk";
-import { queryClient, useApi } from "@/lib/useApi";
+import { useApi } from "@/lib/useApi";
 import { changedText } from "@/lib/work";
 import { useDeclineDraft, useProposalDraft } from "@/lib/viewState";
 import { ProposalGrounds, ProposalViews } from "./ProposalGrounds";
 import { TrialBar } from "./TrialBar";
 
 export function ProposalReply({
-  experimentId,
   box,
-  chat,
-  numbered,
-  onDecided,
+  number,
+  busy,
+  onReady,
 }: {
-  /** The experiment it is of; none: a decision of the library. */
-  experimentId: string | null;
   box: Proposal;
-  /** The chat it is answered in, told what came of it. */
-  chat: number | null;
-  numbered: boolean;
-  /** It was decided here (the talk's next place). */
-  onDecided?: (box: Proposal) => void;
+  number?: number;
+  busy?: boolean;
+  onReady?: (id: string, ready: boolean) => void;
 }) {
+  const experimentId = box.experiment_id;
   const agents = useApi<{ agents: AgentInfo[] }>(
     experimentId ? `/v1/experiments/${experimentId}/agents` : null,
   );
-  const [busy, setBusy] = useState(false);
   const [opened, setOpened] = useState(false);
   const [declineReason, setDeclineReason] = useDeclineDraft(box.id);
   // An experiment made: its name as the worker wrote it, changed here before deciding.
@@ -47,7 +41,6 @@ export function ProposalReply({
   const name = value ?? (typeof box.args.name === "string" ? box.args.name : "");
   const proposedSeeds = runSeeds(box);
   const runs = value === null ? (proposedSeeds?.length ?? 1) : Number(value);
-  const edits = proposalEdits(box, value);
   // While a worker answers, its answer may write the plan: the plan is not decided meanwhile.
   const writing = box.tool === "plan_set" && workersAnswering(agents.data?.agents ?? []);
   // The trial it started, while it goes: its bar in this line too (annotation's ProposalReply
@@ -68,24 +61,10 @@ export function ProposalReply({
   const going = progress?.trials.find((trial) => trial.number === started);
   const goingRuns = progress?.runs.filter((run) => run.trial === started) ?? [];
 
-  async function act(task: () => Promise<unknown>, done?: string) {
-    setBusy(true);
-    try {
-      await task();
-      if (done) toast.success(done);
-    } catch (reason) {
-      toast.error(errorText(reason));
-    } finally {
-      setBusy(false);
-      void queryClient.invalidateQueries();
-    }
-  }
-  const decide = () =>
-    void act(async () => {
-      const decided = await applyBox(box, chat);
-      onDecided?.(decided);
-    }, t("band.decided"));
-  const decline = () => void act(() => declineBox(box.id, chat), t("band.declined"));
+  const ready = box.waiting && !writing && !paused && (!making || Boolean(name.trim()));
+  useLayoutEffect(() => {
+    onReady?.(box.id, ready);
+  }, [box.id, onReady, ready]);
 
   const details = afterOf(box);
   const trial = box.tool === "trial_run";
@@ -156,7 +135,7 @@ export function ProposalReply({
 
   // Decided, declined, withdrawn or failed: a record in one line, as the server's lines are, its
   // contents on asking.
-  if (!box.waiting) {
+  if (!box.waiting || !onReady) {
     const changed = changedText(box.changed);
     return (
       <section
@@ -166,7 +145,10 @@ export function ProposalReply({
       >
         <span className="flex flex-wrap items-baseline gap-x-2">
           <b className="text-ink">{t(`work.box.state.${box.state}`)}</b>
-          <span className="text-ink">{box.title}</span>
+          <span className="text-ink">
+            {number && `${number}. `}
+            {box.title}
+          </span>
           {changed && <span>{t("work.decision.changedBy", { changes: changed })}</span>}
           {box.state === "withdrawn" && (
             <span>{t("band.withdrawn.why", { why: t(...withdrawnWhy(box.outcome)) })}</span>
@@ -218,12 +200,16 @@ export function ProposalReply({
         <b className="text-ink">{t("reply.head")}</b>
         <span>{when(box.created_at)}</span>
       </span>
-      <b className="text-lead text-balance">{box.title}</b>
+      <b className="text-lead text-balance">
+        {number && `${number}. `}
+        {box.title}
+      </b>
       {body}
       {making && (
         <label className="flex flex-col gap-1">
           <span className="text-xs text-muted-foreground">{t("experiment.new.name")}</span>
           <input
+            disabled={busy}
             value={name}
             onChange={(e) => setValue(e.target.value)}
             className="rounded-md border border-line bg-surface px-2 py-1"
@@ -234,6 +220,7 @@ export function ProposalReply({
         <label className="flex items-center gap-2 text-small">
           {t("reply.runs")}
           <select
+            disabled={busy}
             value={runs}
             onChange={(e) => setValue(e.target.value)}
             className="rounded-md border border-line bg-surface px-2 py-0.5"
@@ -266,50 +253,20 @@ export function ProposalReply({
           )}
         </div>
       )}
-      <ol className="m-0 flex list-none flex-col gap-1 p-0">
-        <li className="flex flex-wrap items-center gap-1.5">
-          {numbered && <span className="w-4 text-right">1.</span>}
-          <Button
-            variant="primary"
-            size="small"
-            className="h-auto min-h-7 whitespace-normal py-1 text-left"
-            disabled={busy || writing || paused || (making && !name.trim())}
-            data-choice={numbered ? 1 : undefined}
-            onClick={decide}
-          >
-            {t(...decideLabel({ ...box, args: { ...box.args, ...edits } }))}
-          </Button>
-          {/* Why it cannot be decided now, beside it. */}
-          {writing && <span className="text-xs">{t("decide.writing")}</span>}
-        </li>
-        <li className="flex items-center gap-1.5">
-          {numbered && <span className="w-4 text-right">2.</span>}
-          <Button
-            data-choice={numbered ? 2 : undefined}
-            size="small"
-            disabled={busy}
-            onClick={decline}
-          >
-            {t("band.decline")}
-          </Button>
-          <input
-            type="text"
-            className="min-w-0 flex-1 rounded-md border border-line bg-surface px-2 py-1 text-small text-ink placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-action"
-            aria-label={t("reply.declineLabel")}
-            placeholder={t("reply.declineDraft")}
-            maxLength={300}
-            disabled={busy}
-            value={declineReason ?? ""}
-            onChange={(event) => setDeclineReason(event.target.value || null)}
-          />
-        </li>
-        {declineReason?.trim() && (
-          <li className="text-xs text-muted-foreground">{t("reply.declineAdvice")}</li>
-        )}
-        <li className="text-xs text-muted-foreground">
-          {t(numbered ? "reply.change" : "reply.edit", { agent: t(`agent.${box.agent}`) })}
-        </li>
-      </ol>
+      {writing && <span className="text-xs">{t("decide.writing")}</span>}
+      <input
+        type="text"
+        className="min-w-0 flex-1 rounded-md border border-line bg-surface px-2 py-1 text-small text-ink placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-action"
+        aria-label={t("reply.declineLabel")}
+        placeholder={t("reply.declineDraft")}
+        maxLength={300}
+        disabled={busy}
+        value={declineReason ?? ""}
+        onChange={(event) => setDeclineReason(event.target.value || null)}
+      />
+      {declineReason?.trim() && (
+        <span className="text-xs text-muted-foreground">{t("reply.declineAdvice")}</span>
+      )}
     </section>
   );
 }

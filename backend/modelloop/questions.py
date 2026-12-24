@@ -7,6 +7,7 @@ from . import actors, decisions, plans
 from .agent_chat import (
     ask,
     close_event,
+    current_reply,
     jobs_of,
     language_of,
     line_at,
@@ -107,7 +108,10 @@ def answer(jobs, experiment_id, agent, event_id, index, by, words=None, lang=Non
     if row is None or row["kind"] != "question":
         raise not_found("Question")
     data = json.loads(row["data_json"] or "{}")
-    if row["closed_at"]:
+    if row["closed_at"] or current_reply(db, row["chat_id"]) != {
+        "line": event_id,
+        "ids": [],
+    }:
         raise ApiError(409, "question_closed", "The question is answered or set aside")
     options = data.get("options") or []
     if not 0 <= index < len(options):
@@ -125,7 +129,8 @@ def answer(jobs, experiment_id, agent, event_id, index, by, words=None, lang=Non
             409, "question_stale", "The plan changed since this was asked: ask again"
         )
     data["answered"] = {"option": index, "by": by, "at": now()}
-    close_event(db, event_id, data)
+    if not close_event(db, event_id, data):
+        raise ApiError(409, "question_closed", "The question is answered or set aside")
     if chosen:
         # The person's decision: the items the option carries written as theirs.
         plans.set_plan(

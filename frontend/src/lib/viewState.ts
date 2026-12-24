@@ -254,6 +254,11 @@ export function useAskDrafts(
   return [drafts, (agent, text) => setAskDraft(place, agent, text)];
 }
 
+/** A number already in the field must not select a replacement question or proposal. */
+export function useDraftLine(place: string, agent: AgentKey) {
+  return useStored(`modelloop.askLine.${place}.${agent}`);
+}
+
 /** The thing the draft refers to. Changing which picture is open must not retarget it. */
 export function useDraftSubject(
   place: string,
@@ -297,7 +302,10 @@ export async function sendAskDraft(place: string, agent: AgentKey, submit: () =>
 }
 
 export function setAskDraft(place: string, agent: AgentKey, text: string) {
-  if (!text.trim()) write(`modelloop.askSubject.${place}.${agent}`, null);
+  if (!text.trim()) {
+    write(`modelloop.askSubject.${place}.${agent}`, null);
+    write(`modelloop.askLine.${place}.${agent}`, null);
+  }
   const key = `modelloop.ask.${place}`;
   const value = readStored(key);
   const drafts = value ? (JSON.parse(value) as Partial<Record<AgentKey, string>>) : {};

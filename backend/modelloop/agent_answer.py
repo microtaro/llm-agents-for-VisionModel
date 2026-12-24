@@ -40,7 +40,7 @@ from .agent_chat import (
     reopen_question,
     worker_lines,
 )
-from .agents import AGENTS, NOT_HERE_WORDS, workers
+from .agents import AGENTS, KEEP_WORDS, NOT_HERE_WORDS, workers
 from .codex_execution import selected_execution_settings
 from .config import VAR
 from .costs import api_cost
@@ -51,7 +51,13 @@ from .handoff import handoff
 from .jobs import keep_said
 from .notes import latest_notes
 from .object_types import check_show, show_schema, show_words
-from .proposals import list_proposals, made_boxes, waiting_boxes
+from .proposals import (
+    chat_boxes,
+    library_worker_boxes,
+    list_proposals,
+    made_boxes,
+    waiting_boxes,
+)
 from .questions import question_schema, valued
 from .screen_words import LANGUAGE, words
 from .settings import read_settings
@@ -65,6 +71,7 @@ RULES = (
     .replace("{show}", show_words())
     .replace("{lines}", LINES_WORDS)
     .replace("{language}", LANGUAGE)
+    .replace("{keep}", KEEP_WORDS)
     .replace("{not_here}", NOT_HERE_WORDS)
 )
 
@@ -107,6 +114,7 @@ def answer_schema(agent):
         ),
         # Waiting proposals made before that the answer is about (their links on the line).
         "boxes": {"type": "array", "items": text},
+        "keep": {"type": "array", "items": text},
     }
     if worker.place == "experiment":
         # A set of things to show on the right.
@@ -614,17 +622,32 @@ class Answers:
         not be used, a note saying which."""
         db, place, agent = self.db, job["experiment_id"], job["agent"]
         made = [b["id"] for b in made_boxes(db, job, agent) if b["state"] == "open"]
-        waiting = {r["id"] for r in waiting_boxes(db, place)}
+        waiting = (
+            {r["id"] for r in waiting_boxes(db, place)}
+            if place is not None
+            else {
+                p["id"] for p in library_worker_boxes(db)["proposals"] if p["waiting"]
+            }
+        )
         pointed = [b for b in said.get("boxes") or [] if b in waiting and b not in made]
         data = {
             **({"show": ready["show"]} if "show" in ready else {}),
             **({"report": ready["report"]} if "report" in ready else {}),
             "proposal_ids": [*made, *dict.fromkeys(pointed)],
         }
+        extra = {**extra, "made": made, "keep": said.get("keep") or []}
         message = (said.get("message") or "").strip()
         if "question" in ready:
             if message and message != said["question"]["text"].strip():
-                add(db, place, agent, "ai", message, job_id=extra.get("job_id"))
+                add(
+                    db,
+                    place,
+                    agent,
+                    "ai",
+                    message,
+                    job_id=extra.get("job_id"),
+                    chat_id=extra.get("chat_id"),
+                )
             add(
                 db,
                 place,
@@ -689,6 +712,10 @@ class Answers:
         asked = line(db, job["request_event_id"])
         role = ROLES[agent]
         found = role.found(db, place, agent, looking)
+        found["chat_proposals"] = [
+            {"id": r["id"], "title": r["title"]}
+            for r in chat_boxes(db, asked["chat_id"])
+        ]
         lines = worker_lines(db, job["request_event_id"], agent)
         found |= {"request": lines["request"]} if again else lines
         # The person's time now (the app runs on their machine).

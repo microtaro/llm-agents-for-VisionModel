@@ -15,8 +15,8 @@ export interface DecisionBody {
 }
 
 /** "?chat=n": the chat a decision is made in, told what came of it; none: the worker's latest. */
-function inChat(chat?: number | null): string {
-  return chat ? `?chat=${chat}` : "";
+function inChat(chat?: number | null, event?: number): string {
+  return chat ? `?chat=${chat}${event ? `&event=${event}` : ""}` : "";
 }
 
 /** The person decides it: done at once, a decision with no proposal. */
@@ -58,19 +58,27 @@ export function correctPlan(
 
 /** A worker's proposal answered: decided as it holds, declined, or seen when it can no longer be
  * decided. The same calls wherever it is answered. */
-export async function applyBox(box: Proposal, chat?: number | null): Promise<Proposal> {
+export async function applyBox(
+  box: Proposal,
+  chat?: number | null,
+  event?: number,
+): Promise<Proposal> {
   const id = box.id;
   const args = proposalEdits(box, proposalDraft(id));
-  const result = await api<Proposal>(`/v1/proposals/${id}/apply${inChat(chat)}`, {
+  const result = await api<Proposal>(`/v1/proposals/${id}/apply${inChat(chat, event)}`, {
     body: Object.keys(args).length ? { args } : {},
   });
   clearProposalDraft(id);
   return result;
 }
 
-export async function declineBox(id: string, chat?: number | null): Promise<unknown> {
+export async function declineBox(
+  id: string,
+  chat?: number | null,
+  event?: number,
+): Promise<unknown> {
   const text = declineDraft(id);
-  const result = await api(`/v1/proposals/${id}/decline${inChat(chat)}`, {
+  const result = await api(`/v1/proposals/${id}/decline${inChat(chat, event)}`, {
     body: text ? { text } : {},
   });
   clearProposalDraft(id);
@@ -81,18 +89,14 @@ export function seenBox(id: string): Promise<unknown> {
   return api(`/v1/proposals/${id}/seen`, { body: {} });
 }
 
-/** A typed choice can operate a proposal only if that proposal is unambiguous. */
-export function typedChoice(text: string): 1 | 2 | null {
-  // Full-width digits, the full stops and "ban" (the number's word) as typed with a Japanese
-  // input, made from their code points (a formatter writes escapes back as the characters).
-  const [one, two, stop, wideStop, ban] = [0xff11, 0xff12, 0x3002, 0xff0e, 0x756a].map((c) =>
-    String.fromCharCode(c),
+/** Only a bare option number (including the punctuation a Japanese IME adds). */
+export function typedNumber(text: string): number | null {
+  const stop = String.fromCharCode(0x3002);
+  const ban = String.fromCharCode(0x756a);
+  const found = new RegExp(`^([1-9][0-9]*)\\s*[.${stop}${ban}]?$`).exec(
+    text.normalize("NFKC").trim(),
   );
-  const found = new RegExp(`^\\s*([12${one}${two}])\\s*[.${stop}${wideStop}${ban}]?\\s*$`).exec(
-    text,
-  );
-  if (!found) return null;
-  return found[1] === "1" || found[1] === one ? 1 : 2;
+  return found ? Number(found[1]) : null;
 }
 
 /** The most runs a trial makes, one per seed (the server's trials.TrialInput). */

@@ -20,6 +20,20 @@ from .mcp_general import GENERAL
 
 router = APIRouter(prefix="/v1")
 
+KEEP_WORDS = (
+    "There is one choice at a time per conversation. When making new proposals, put the"
+    " ids from context.chat_proposals still wanted alongside them in keep. For example,"
+    " when asked for B as well as A, keep A. The screen moves those proposals before the"
+    " new ones and withdraws the rest. Never mix a question with new proposals. A new"
+    " question withdraws all earlier proposals. In every other case use keep=[]: an"
+    " explanation alone changes nothing. The screen numbers"
+    " the choices, including all and none. Never execute or remake pending proposals on"
+    " a written request, even 'do both'. Give the waiting ids in boxes so the screen shows"
+    " the same set again, and ask the person to choose by number or button. Leave boxes"
+    " empty for an explanation alone."
+)
+
+
 # What every worker does with a request that is not this app's work, the same for every worker
 # (annotation's definition 69).
 NOT_HERE_WORDS = (

@@ -271,6 +271,8 @@ export function withdrawnWhy(
 ): [string, Record<string, string>] {
   const cause = (outcome?.cause ?? null) as { kind?: string } | null;
   switch (cause?.kind) {
+    case "passed":
+      return ["withdrawn.cause.passed", {}];
     case "plan":
       return ["withdrawn.cause.plan", {}];
     case "thought":
@@ -405,4 +407,41 @@ export function toldByCard(event: AgentEvent, carded: Map<string, number>): bool
     typeof id === "string" &&
     carded.has(id)
   );
+}
+
+/** An older mention links to the line that offered the proposal. Only a new offer moves it. */
+export function answeredIn(lines: Pick<AgentEvent, "id" | "data">[]): Map<string, number> {
+  const owners = new Map<string, number>();
+  for (const { id, data } of lines) {
+    if (!Array.isArray(data?.proposal_ids)) continue;
+    for (const key of data.proposal_ids) {
+      if (!owners.has(key) || (Array.isArray(data.offer_ids) && data.offer_ids.includes(key)))
+        owners.set(key, id);
+    }
+  }
+  return owners;
+}
+
+export interface Choice {
+  what: "do" | "leave" | "all" | "none";
+  boxes: Proposal[];
+}
+
+/** Keep the original slots. Only the two collective choices shrink as decisions are made. */
+export function choicesOf(boxes: Proposal[]): Choice[] {
+  if (boxes.length === 1)
+    return [
+      { what: "do", boxes },
+      { what: "leave", boxes },
+    ];
+  const waiting = boxes.filter((box) => box.waiting);
+  return [
+    ...boxes.map((box): Choice => ({ what: "do", boxes: [box] })),
+    { what: "all", boxes: waiting },
+    { what: "none", boxes: waiting },
+  ];
+}
+
+export function needsConfirmation(box: Proposal): boolean {
+  return ["trial_adopt", "trial_run", "trial_stop", "experiment_stop"].includes(box.tool);
 }

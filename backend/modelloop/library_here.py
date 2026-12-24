@@ -6,7 +6,7 @@ person's turns per worker, the waiting boxes), and works there with a worker's t
 """
 
 from .agent_chat import LINES_WORDS, TABS
-from .agents import NOT_HERE_WORDS, agent_list, workers
+from .agents import KEEP_WORDS, NOT_HERE_WORDS, agent_list, workers
 from .experiments import get_experiment, list_experiments
 from .proposals import list_proposals
 from .screen_words import LANGUAGE, words
@@ -82,6 +82,7 @@ the right, null on the library's list), workers, open_boxes, and the chat's line
   experiment's turns are by kind: boxes are decisions to decide (決める), questions to answer
   (質問), trouble is something that failed or went out of date, to see (困りごと); say each by
   its kind. What to do now in an experiment is its steward's (担当) work: say so.
+- {keep}
 - {not_here}
 - When the person asks how to use this or what to ask: kind=answer in two or three short
   sentences: the whole way in one sentence in the screen's words (an 実験 learns from a 固定版
@@ -110,6 +111,7 @@ the right, null on the library's list), workers, open_boxes, and the chat's line
     .replace("{tabs}", ", ".join(TABS))
     .replace("{lines}", LINES_WORDS)
     .replace("{language}", LANGUAGE)
+    .replace("{keep}", KEEP_WORDS)
     .replace("{not_here}", NOT_HERE_WORDS)
 )
 

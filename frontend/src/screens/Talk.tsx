@@ -6,6 +6,7 @@
 // changes the left, and what it shows goes with the words (looking).
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import { useQueries } from "@tanstack/react-query";
 import { api } from "@/api/client";
 import type {
   AgentChat,
@@ -24,8 +25,9 @@ import { calledName } from "@/lib/library";
 import { answeringJobs, answeringSince, doingWords, secondsSince, useNow } from "@/lib/elapsed";
 import { errorText } from "@/lib/errorText";
 import { waitText } from "@/lib/work";
-import { typedChoice } from "@/lib/propose";
+import { typedNumber } from "@/lib/propose";
 import {
+  answeredIn,
   focusAsk,
   hasNew,
   historyWords,
@@ -39,7 +41,7 @@ import {
   turnBoxOf,
 } from "@/lib/talk";
 import { useTaskAxes } from "@/lib/figures";
-import { queryClient, useApi } from "@/lib/useApi";
+import { keyOf, queryClient, readApi, useApi } from "@/lib/useApi";
 import {
   placeKey,
   toLineOfBox,
@@ -47,12 +49,14 @@ import {
   useSendingDraft,
   useAskDrafts,
   useDraftSubject,
+  useDraftLine,
   useChatOf,
   useLineToShow,
   useSeenLines,
   useSideLayout,
 } from "@/lib/viewState";
 import { AskForm } from "./AskForm";
+import { BoxChoices } from "./BoxChoices";
 import { ChatList } from "./ChatList";
 import { ProposalReply } from "./ProposalReply";
 import { WorkEvent } from "./WorkEvent";
@@ -109,13 +113,16 @@ export function Talk({
   const [chatOf, setChat] = useChatOf(key);
   const chosen = chatOf[agent];
   const [creating, setCreating] = useState(false);
-  const events = useApi<{ events: AgentEvent[]; answering: boolean; chat_id: number }>(
-    `${base}/agents/${agent}/events${chosen ? `?chat=${chosen}` : ""}`,
-  );
+  const events = useApi<{
+    events: AgentEvent[];
+    answering: boolean;
+    chat_id: number;
+    reply: { line: number; ids: string[] } | null;
+  }>(`${base}/agents/${agent}/events${chosen ? `?chat=${chosen}` : ""}`);
   const chats = useApi<{ chats: AgentChat[] }>(`${base}/agents/${agent}/chats`);
   const chat = events.data?.chat_id ?? null;
   // A click on New already changed the intended recipient of the next message.
-  const switching =
+  const changingChat =
     creating || events.previous || !events.data || (chosen != null && chosen !== chat);
   const lines = events.data?.events ?? [];
   const answering = Boolean(events.data?.answering);
@@ -136,6 +143,7 @@ export function Talk({
         return found ? calledName(found) : experiments.data ? null : id;
       };
   const proposals = useApi<{ proposals: Proposal[] }>(`${base}/proposals`);
+  const reply = events.data?.reply;
   const [lineToShow, setLineToShow] = useLineToShow(key);
   // The recent list only carries twenty old decisions. Fetch the actual
   // proposal on demand, keeping it available after the temporary mark fades.
@@ -143,53 +151,54 @@ export function Talk({
   const requested = lineToShow?.startsWith("box:") ? lineToShow.slice(4) : null;
   const focusedId = requested ?? fetchedId;
   const recent = (id: string) => proposals.data?.proposals.find((p) => p.id === id);
-  const old = useApi<Proposal>(
-    place && focusedId && proposals.data && !recent(focusedId)
-      ? `${base}/objects/proposal/${encodeURIComponent(focusedId)}`
-      : null,
-  );
-  const boxOf = (id: string) =>
-    recent(id) ?? (!old.previous && old.data?.id === id ? old.data : undefined);
+  // A decided slot can drop out of the recent list while a sibling still waits.
+  // Keep its number and retrieve its own record, even across a page reload.
+  const wanted = new Set(reply?.ids ?? []);
+  if (focusedId) wanted.add(focusedId);
+  const missing = proposals.data ? Array.from(wanted).filter((id) => !recent(id)) : [];
+  const older = useQueries({
+    queries: missing.map((id) => {
+      const path = `/v1/proposals/${encodeURIComponent(id)}`;
+      return {
+        queryKey: keyOf(path),
+        queryFn: ({ signal }: { signal: AbortSignal }) => readApi<Proposal>(path, signal),
+      };
+    }),
+  });
+  const boxOf = (id: string) => recent(id) ?? older.find((item) => item.data?.id === id)?.data;
+  const boxes = (reply?.ids ?? []).map(boxOf).filter((b): b is Proposal => Boolean(b));
+  const incomplete = boxes.length !== (reply?.ids.length ?? 0);
+  const switching = changingChat || proposals.previous || !proposals.data || incomplete;
+  const failed = older.find((item) => item.error);
   const focused = focusedId ? boxOf(focusedId) : undefined;
   useEffect(() => {
     if (requested) keepId(requested);
   }, [requested]);
   // The task's words a looked figure's title says.
   const axes = useTaskAxes(place);
-  // What a person is writing, per worker.
-  const sending = useSendingDraft(key, agent);
-  const [drafts, setDraft] = useAskDrafts(key);
+  const draftKey = `${key}.${chat ?? chosen}`;
+  const sending = useSendingDraft(draftKey, agent);
+  const [drafts, setDraft] = useAskDrafts(draftKey);
+  const [draftLine, setDraftLine] = useDraftLine(draftKey, agent);
   const text = drafts[agent] ?? "";
-  const [subject, setSubject] = useDraftSubject(key, agent);
+  const [subject, setSubject] = useDraftSubject(draftKey, agent);
   const pinned = shownSubject(subject);
   const moved = !sameSubject(subject, looking) && Boolean(subject);
   const setText = (next: string) => {
     if (!text.trim() && next.trim() && !subject && looking?.showing && right.seeShown)
       setSubject(looking);
+    if (next.trim()) setDraftLine(String(reply?.line ?? ""));
     setDraft(agent, next);
   };
-  // A proposal is answered in the first line it is in; a later line pointing at it leads to it.
-  const firstLine = new Map<string, number>();
-  for (const line of lines) {
-    const ids = Array.isArray(line.data?.proposal_ids) ? (line.data.proposal_ids as string[]) : [];
-    for (const id of ids) if (!firstLine.has(id)) firstLine.set(id, line.id);
-  }
+  const lineOf = answeredIn(lines);
   const separate =
     focused &&
     !events.previous &&
-    !firstLine.has(focused.id) &&
+    !lineOf.has(focused.id) &&
     focused.agent === agent &&
     focused.chat_id === chat
       ? focused
       : undefined;
-  const waitingHere = [...firstLine.keys(), ...(separate ? [separate.id] : [])]
-    .map((id) => boxOf(id))
-    .filter((box): box is Proposal => Boolean(box && box.waiting));
-  const choices = useRef<HTMLLIElement>(null);
-  const newest = lines.filter((e) => e.kind !== "note").at(-1);
-  const openQuestion = newest?.kind === "question" && !newest.closed_at;
-  const numbered =
-    waitingHere.length === 1 && !openQuestion && !events.previous && !proposals.previous;
   // While the worker works or answers, everything shown is read again by the one watch of the
   // line of work (lib/workWatch).
 
@@ -216,7 +225,7 @@ export function Talk({
       setChat(agent, other);
   }, [unreadFrom, agent, info, events.data, key, setChat, lineToShow]);
   // The lines shown: a box's outcome is said by its card when the card is in this talk.
-  const shownLines = lines.filter((e) => !toldByCard(e, firstLine));
+  const shownLines = lines.filter((e) => !toldByCard(e, lineOf));
   const firstUnread =
     unreadFrom === null
       ? undefined
@@ -317,6 +326,11 @@ export function Talk({
     }
   }
   const toBox = (id: string) => {
+    const box = boxOf(id);
+    if (box?.chat_id && box.chat_id !== chat) {
+      toLineOfBox(box);
+      return;
+    }
     const card = document.querySelector(`[data-box="${CSS.escape(id)}"]`);
     if (card) card.scrollIntoView({ block: "center" });
     else setLineToShow(`box:${id}`);
@@ -334,51 +348,36 @@ export function Talk({
   };
   // "Other", after the options: the person writes it in the field.
   const other = focusAsk;
-  // A number alone answers the talk's newest line when it is an open question (the server's own
-  // lines after it do not count), as pressing its option does; "1" or "2" alone answers the
-  // only waiting proposal otherwise. Never guess the proposal from an open trial.
+  // A number presses the very same button, including the question's “other” option.
   const answered = (words: string): boolean => {
-    const number = /^\s*([1-4])\s*$/.exec(words.normalize("NFKC"));
-    const options = Array.isArray(newest?.data?.options) ? newest.data.options.length : 0;
-    if (openQuestion && number && options) {
-      if (Number(number[1]) === options + 1) {
-        setText("");
-        other();
-        return true;
-      }
-      if (Number(number[1]) <= options) {
-        setText("");
-        answer(newest, Number(number[1]) - 1);
-        return true;
-      }
-    }
-    const choice = typedChoice(words);
-    if (!choice || openQuestion || !waitingHere.length) return false;
-    if (!numbered) {
-      if (choices.current) {
-        setText("");
-        choices.current.focus({ preventScroll: true });
-        choices.current.scrollIntoView({ block: "nearest" });
-      }
+    const number = typedNumber(words);
+    if (number === null) return false;
+    if (draftLine !== String(reply?.line ?? "")) {
+      toast.error(t("error.reply_changed"));
       return true;
     }
-    const box = waitingHere[0];
-    const button = document.querySelector<HTMLButtonElement>(
-      `[data-box="${CSS.escape(box.id)}"] button[data-choice="${choice}"]`,
+    if (!reply) return false;
+    const row = end.current?.parentElement?.querySelector<HTMLElement>(
+      `[data-line="${reply.line}"]`,
     );
-    toBox(box.id);
-    if (button && !button.disabled) {
-      setText("");
-      button.click();
+    const buttons = row?.querySelectorAll<HTMLButtonElement>("button[data-choice]");
+    if (!buttons?.length) return false;
+    const button = Array.from(buttons).find((b) => b.dataset.choice === String(number));
+    (button ?? row)?.scrollIntoView({ block: "center" });
+    if (!button || button.disabled) {
+      toast.error(t("reply.unavailable"));
+      return true;
     }
+    setText("");
+    button.click();
     return true;
   };
   const send = (words: string) => {
     if (sending || switching) return;
-    if (!moved && answered(words)) return;
+    if (answered(words)) return;
     const context = subject ?? looking;
     void act(() =>
-      sendAskDraft(key, agent, () =>
+      sendAskDraft(draftKey, agent, () =>
         api(`${base}/agents/${agent}/messages`, {
           body: { text: words, chat_id: chat, ...(context ? { looking_at: context } : {}) },
         }),
@@ -467,20 +466,39 @@ export function Talk({
         <li className="rounded-md border border-dashed border-line px-2.5 py-1.5 text-body text-muted-foreground">
           {t(`agent.intro.${agent}`)}
         </li>
+        {(events.error || proposals.error || (incomplete && failed)) && (
+          <li role="alert" className="flex flex-wrap items-center gap-2 text-small text-failed">
+            {t("reply.loadFailed")}
+            <Button
+              size="small"
+              onClick={() => {
+                events.reload();
+                proposals.reload();
+                if (failed) void failed.refetch();
+              }}
+            >
+              {t("library.retry")}
+            </Button>
+          </li>
+        )}
         {separate && (
           <li className="flex flex-col gap-1.5 rounded border border-line bg-sheet p-2">
             <b className="text-xs text-muted-foreground">{t("record.earlier")}</b>
-            <ProposalReply
-              key={separate.id}
-              experimentId={separate.experiment_id}
-              box={separate}
-              chat={chat}
-              numbered={numbered}
-              onDecided={right.decided}
-            />
+            {separate.waiting && !separate.from_event_id && !switching ? (
+              <BoxChoices
+                key={separate.id}
+                boxes={[separate]}
+                chat={chat}
+                onDecided={right.decided}
+              />
+            ) : (
+              <ProposalReply key={separate.id} box={separate} />
+            )}
           </li>
         )}
-        {old.error && <li className="text-xs text-failed">{errorText(old.error)}</li>}
+        {failed && !incomplete && (
+          <li className="text-xs text-failed">{errorText(failed.error)}</li>
+        )}
         {shownLines.map((event) => [
           event.id === firstUnread?.id && (
             <li
@@ -502,7 +520,7 @@ export function Talk({
             reportLinks={right.reportLinks?.(event)}
             noteOnRight={event.kind === "note" ? (right.noteOnRight?.(event) ?? null) : null}
             onSeeNote={right.seeNote ? () => right.seeNote?.(event) : undefined}
-            onAnswer={answer}
+            onAnswer={!switching && event.id === reply?.line ? answer : undefined}
             onOther={other}
             boxOf={boxOf}
             nameOf={nameOf}
@@ -510,18 +528,22 @@ export function Talk({
             onGo={right.go}
             axes={axes}
             reply={(id, lineId) => {
+              if (reply?.line === lineId && reply.ids.includes(id)) {
+                if (switching || id !== reply.ids[0]) return false;
+                return (
+                  <BoxChoices
+                    key={lineId}
+                    line={lineId}
+                    boxes={boxes}
+                    chat={chat}
+                    onDecided={right.decided}
+                  />
+                );
+              }
               const box = boxOf(id);
-              if (!box || firstLine.get(id) !== lineId) return null;
-              return (
-                <ProposalReply
-                  key={id}
-                  experimentId={box.experiment_id}
-                  box={box}
-                  chat={chat}
-                  numbered={numbered}
-                  onDecided={right.decided}
-                />
-              );
+              if (!box || lineOf.get(id) !== lineId || (box.chat_id && box.chat_id !== chat))
+                return null;
+              return <ProposalReply key={id} box={box} />;
             }}
             onShow={right.seeShown}
             onHand={(e) =>
@@ -557,28 +579,6 @@ export function Talk({
                 : undefined
             }
           />
-        )}
-        {/* More than one waiting: each is in its own line; here the way to each. */}
-        {waitingHere.length > 1 && (
-          <li
-            ref={choices}
-            data-waiting-choices=""
-            tabIndex={-1}
-            className="flex flex-wrap items-center gap-x-2 rounded border border-line p-2 text-xs focus:outline-2 focus:outline-action"
-          >
-            <b>{t("reply.others", { count: waitingHere.length })}</b>
-            {waitingHere.map((box) => (
-              <Button
-                key={box.id}
-                variant="link"
-                size="small"
-                className="whitespace-normal text-left"
-                onClick={() => toBox(box.id)}
-              >
-                {box.title}
-              </Button>
-            ))}
-          </li>
         )}
         <li ref={end} aria-hidden />
       </ol>

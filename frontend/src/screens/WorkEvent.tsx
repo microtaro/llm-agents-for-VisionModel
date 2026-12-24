@@ -55,7 +55,7 @@ export function WorkEvent({
   noteOnRight?: boolean | null;
   onSeeNote?: () => void;
   /** Answer a question with one of its options (its number in the list). */
-  onAnswer: (event: AgentEvent, option: number) => void;
+  onAnswer?: (event: AgentEvent, option: number) => void;
   /** "Other", after the options: written in the field. */
   onOther?: () => void;
   onHand: (event: AgentEvent) => void;
@@ -215,9 +215,9 @@ export function WorkEvent({
   return (
     <li
       data-line={event.id}
-      className={`flex max-w-[92%] flex-col gap-1.5 rounded-md border px-3 py-2 text-body ${event.kind === "question" && !event.closed_at ? "border-processing bg-draft" : "border-line bg-surface"}`}
+      className={`flex max-w-[92%] flex-col gap-1.5 rounded-md border px-3 py-2 text-body ${event.kind === "question" && onAnswer && !event.closed_at ? "border-processing bg-draft" : "border-line bg-surface"}`}
     >
-      {event.kind === "question" && !event.closed_at && (
+      {event.kind === "question" && onAnswer && !event.closed_at && (
         <span className="text-xs font-semibold">{t("work.event.question")}</span>
       )}
       {event.kind === "ai" ? (
@@ -237,10 +237,11 @@ export function WorkEvent({
               <Button
                 size="small"
                 variant={answered === index ? "primary" : undefined}
-                disabled={Boolean(event.closed_at)}
+                disabled={!onAnswer || Boolean(event.closed_at)}
+                data-choice={onAnswer ? index + 1 : undefined}
                 aria-pressed={answered === index}
                 className="h-auto w-full justify-start whitespace-normal py-1 text-left"
-                onClick={() => onAnswer(event, index)}
+                onClick={() => onAnswer?.(event, index)}
               >
                 {index + 1}. {optionWords(option)}
                 {option.recommend && ` ${t("work.option.recommend")}`}
@@ -253,11 +254,12 @@ export function WorkEvent({
               )}
             </li>
           ))}
-          {!event.closed_at && onOther && (
+          {!event.closed_at && onAnswer && onOther && (
             <li>
               <Button
                 size="small"
                 className="h-auto w-full justify-start whitespace-normal py-1 text-left"
+                data-choice={options.length + 1}
                 onClick={onOther}
               >
                 {options.length + 1}. {t("work.option.other")}
@@ -267,7 +269,7 @@ export function WorkEvent({
         </ol>
       )}
       {/* Not answered: the question closes and its worker hears it. */}
-      {event.kind === "question" && !event.closed_at && (
+      {event.kind === "question" && onAnswer && !event.closed_at && (
         <span>
           <Button size="small" variant="link" onClick={() => onClose(event)}>
             {t("work.question.unanswer")}

@@ -8,8 +8,8 @@ A box keeps which worker it is of, what it showed (preview) and what it stood on
 Applying first compares the premise with the records now and withdraws a box whose premise
 another decision changed first, saying what changed; a person may change the values, which are
 applied once and recorded; a refusal of the API leaves the box failed with the reason. A box is
-also withdrawn when a write moves its ground (settle, after every write), so the screen and the
-worker never show it waiting. Reading a box writes nothing.
+also withdrawn when a write moves its ground (settle) or the worker moves to another
+question or offer in its chat (offer). Reading a box writes nothing.
 """
 
 import json
@@ -22,7 +22,7 @@ from pydantic import Field, StringConstraints, ValidationError
 from . import actors, config, decisions, program_view, stops
 from .actions import DECISION_TOOLS, DECISIONS, place
 from .actors import who_of
-from .agent_chat import chat_of, chat_row, current_chat, event_chat
+from .agent_chat import chat_of, chat_row, current_chat, current_reply, event_chat
 from .agents import AGENTS, AgentName, worker_at
 from .box_facts import facts, what_changed
 from .db import encoded, new_id, now
@@ -319,9 +319,41 @@ def made_boxes(db, job, agent):
     why one was withdrawn."""
     return db.execute(
         "SELECT * FROM proposals WHERE from_event_id=? AND created_at>=? AND agent=?"
-        " ORDER BY created_at",
+        " ORDER BY created_at, rowid",
         (job["request_event_id"], job["started_at"], agent),
     )
+
+
+def chat_box_states(db, chat_id):
+    """Include decided slots when reading the order on an old line."""
+    return dict(
+        db.execute(
+            "SELECT id, state FROM proposals WHERE chat_id=? AND from_event_id IS NOT NULL",
+            (chat_id,),
+        )
+    )
+
+
+def chat_boxes(db, chat_id):
+    """Outstanding proposals from this conversation, in the order the worker made them."""
+    return db.execute(
+        "SELECT * FROM proposals WHERE chat_id=? AND from_event_id IS NOT NULL"
+        " AND state='open' ORDER BY created_at, rowid",
+        (chat_id,),
+    )
+
+
+def offer(db, chat_id, made, keep):
+    """Move the retained proposals to this offer. The order of keep never renumbers them."""
+    retained, new = [], []
+    for row in chat_boxes(db, chat_id):
+        if row["id"] in made:
+            new.append(row["id"])
+        elif row["id"] in keep:
+            retained.append(row["id"])
+        else:
+            _withdraw(db, row, {"kind": "passed"}, actors.SERVER)
+    return retained + new
 
 
 def with_experiment(tool, args, experiment_id):
@@ -642,8 +674,8 @@ def library_worker_boxes(db):
 
 def _listed(db, where, params):
     rows = db.execute(
-        f"SELECT * FROM proposals WHERE {where} ORDER BY coalesce(decided_at, created_at)"
-        " DESC LIMIT 200",
+        f"SELECT * FROM proposals WHERE {where} ORDER BY (state='open') DESC,"
+        " coalesce(decided_at, created_at) DESC LIMIT 200",
         tuple(params),
     )
     open_ones = sorted(
@@ -717,10 +749,20 @@ def settle_applying(db):
         _decide(db, row, "applied", done["decided_by"], outcome or {"done": True})
 
 
-def _take(db, proposal_id):
+def _check_offer(db, proposal_id, chat_id, event):
+    """A kept proposal can still be open after the buttons on its old line expired."""
+    if event is None:
+        return
+    reply = current_reply(db, chat_id)
+    if not reply or reply["line"] != event or proposal_id not in reply["ids"]:
+        raise ApiError(409, "reply_changed", "The choices in this conversation changed")
+
+
+def _take(db, proposal_id, chat_id=None, event=None):
     """The box taken to be applied, by one press only (issue #5-1: two presses at once, the
     band and a "1" in the talk, both ran it): whether this one took it."""
     with db.transaction():
+        _check_offer(db, proposal_id, chat_id, event)
         db.execute(
             "UPDATE proposals SET state='applying' WHERE id=? AND state='open'",
             (proposal_id,),
@@ -728,9 +770,11 @@ def _take(db, proposal_id):
         return db.one("SELECT changes()")[0] == 1
 
 
-async def apply_box(request: Request, proposal_id, actor, override=None, chat_id=None):
+async def apply_box(
+    request: Request, proposal_id, actor, override=None, chat_id=None, event=None
+):
     db = request.app.state.db
-    if not _take(db, proposal_id):
+    if not _take(db, proposal_id, chat_id, event):
         raise ApiError(409, "proposal_decided", "The proposal is decided already")
     try:
         decided = await _apply_taken(
@@ -850,10 +894,17 @@ def _made_by_request(request, experiment_id, body):
 @router.post("/experiments/{experiment_id}/proposals", status_code=201)
 async def make_route(request: Request, experiment_id: str, body: ProposalInput):
     """Only a trial left to the worker by this plan and this hypothesis can run at once."""
-    made = _made_by_request(request, experiment_id, body)
     worker = request.headers.get("x-modelloop-agent")
+    # make may return an existing proposal. Repeating it in words cannot approve it.
+    pending = (
+        {r["id"] for r in waiting_boxes(request.app.state.db, experiment_id)}
+        if worker and body.tool == "trial_run"
+        else set()
+    )
+    made = _made_by_request(request, experiment_id, body)
     if (
         worker
+        and made["id"] not in pending
         and made["waiting"]
         and made["tool"] == "trial_run"
         and (made["preview"].get("scope") or {}).get("reason") == "delegated"
@@ -946,20 +997,22 @@ async def apply_route(
     proposal_id: str,
     body: ApplyInput | None = None,
     chat: int | None = None,
+    event: int | None = None,
 ):
     """chat: the chat it is decided in (definition 81), told what came of it."""
     if request.headers.get("x-modelloop-agent"):
         raise ApiError(403, "agent_scope", "Only a person applies a proposal")
     override = body.args if body else None
-    return await apply_box(request, proposal_id, who_of(request), override, chat)
+    return await apply_box(request, proposal_id, who_of(request), override, chat, event)
 
 
-def decline(db, proposal_id, actor, chat_id=None, text=""):
+def decline(db, proposal_id, actor, chat_id=None, text="", event=None):
     """A person does not do it (［しない］, and closing the person's turns, definition 44.2):
     the box closed, nothing changed, its worker told (in the chat it was declined in)."""
     # The decline and its line (including the person's words) become visible together.
     # No apply can take the open proposal between this check and the decision.
     with db.transaction():
+        _check_offer(db, proposal_id, chat_id, event)
         row = box_row(db, proposal_id)
         if row["state"] != "open":
             raise ApiError(409, "proposal_decided", "The proposal is decided already")
@@ -979,6 +1032,7 @@ def decline_route(
     proposal_id: str,
     chat: int | None = None,
     body: DeclineInput | None = None,
+    event: int | None = None,
 ):
     if request.headers.get("x-modelloop-agent"):
         raise ApiError(403, "agent_scope", "Only a person declines a proposal")
@@ -988,6 +1042,7 @@ def decline_route(
         who_of(request),
         chat,
         body.text if body else "",
+        event,
     )
     _turn_after(request, declined["experiment_id"])
     return declined

@@ -429,6 +429,9 @@ function FigureImages({
           })}
         </span>
       )}
+      {typeof figure.count_score === "number" && (
+        <span className="text-xs">{t("change.threshold", { score: figure.count_score })}</span>
+      )}
       <BoxLegend images={images} />
       <ImageGrid
         images={images.map((image) => ({

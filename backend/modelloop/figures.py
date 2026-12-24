@@ -205,6 +205,11 @@ def _axis(key, **values):
     return {"key": f"figure.axis.{key}", "values": values}
 
 
+def _box_axis(r):
+    score = r.scoring["values"].get("count_score")
+    return _axis("boxesAt", score=score) if score is not None else _axis("boxes")
+
+
 def _chosen(r, trial):
     """The trial's run a figure of one trial reads (facts.chosen_run: the one an adoption would
     score)."""
@@ -639,7 +644,7 @@ def _found_figure(r, where):
     """One trial's boxes on val_select at the score, class by class: the true boxes found, those
     missed, and the boxes predicted where there is none of the class (extra)."""
     trial = _trial(r, where.get("trial"))
-    out = _base("trial_found", x=_axis("class"), y=_axis("boxes"))
+    out = _base("trial_found", x=_axis("class"), y=_box_axis(r))
     if trial is None:
         return {**out, "missing": "no_scored_run"}
     form = _chosen(r, trial)["evaluations"]["val_select"]["form"]
@@ -730,6 +735,7 @@ def _mistakes_figure(r, where):
         "classes": r.names,
         "sizes": list(getattr(r.task, "SIZES", {})),
         "order": found["order"],
+        "count_score": r.scoring["values"].get("count_score"),
         "images": [
             {
                 "sha": m["sha"],
@@ -750,7 +756,7 @@ def _mistakes_figure(r, where):
 
 def _by_size_figure(r, where):
     trial = _trial(r, where.get("trial"))
-    out = _base("trial_by_size", x=_axis("size"), y=_axis("boxes"))
+    out = _base("trial_by_size", x=_axis("size"), y=_box_axis(r))
     if trial is None:
         return {**out, "missing": "no_scored_run"}
     if not hasattr(r.task, "by_size"):
@@ -1043,7 +1049,7 @@ def _box_errors_figure(r, where):
     """One trial's boxes at the score on val_select sorted by kind of error as TIDE sorts them,
     and the true boxes missed (D3): what to fix first."""
     trial = _trial(r, where.get("trial"))
-    out = _base("trial_box_errors", x=_axis("error_kind"), y=_axis("boxes"))
+    out = _base("trial_box_errors", x=_axis("error_kind"), y=_box_axis(r))
     if trial is None:
         return {**out, "missing": "no_scored_run"}
     if not hasattr(r.task, "error_kinds"):
@@ -1066,7 +1072,7 @@ def _overlaps_figure(r, where):
     """One trial's objects at the score on val_select by how well they are placed: the overlap of
     each hit, and of each localization error, with its true object (detection.overlaps)."""
     trial = _trial(r, where.get("trial"))
-    out = _base("trial_overlaps", x=_axis("overlap"), y=_axis("boxes"))
+    out = _base("trial_overlaps", x=_axis("overlap"), y=_box_axis(r))
     if trial is None:
         return {**out, "missing": "no_scored_run"}
     if not hasattr(r.task, "overlaps"):

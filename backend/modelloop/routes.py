@@ -7,6 +7,7 @@ from fastapi import APIRouter, Query, Request
 from fastapi.responses import FileResponse, Response
 
 from . import (
+    actions,
     adoption,
     experiments,
     facts,
@@ -16,6 +17,7 @@ from . import (
     runner,
     snapshot,
     stops,
+    system,
     trials,
 )
 from .config import VAR
@@ -116,6 +118,7 @@ def plan_state_route(request: Request, experiment_id: str):
 @router.post("/experiments/{experiment_id}/trials", status_code=201)
 def run_trial_route(request: Request, experiment_id: str, body: trials.TrialInput):
     """A trial run, a decision (trial_run): the trial and its runs, each run a job of the line."""
+    actions.require_available("trial_run")
     db = request.app.state.db
     by = by_of(request)
     first = stops.begin(db, VAR, experiment_id, by)
@@ -165,6 +168,7 @@ def stop_trial_route(request: Request, experiment_id: str, number: int):
 @router.post("/experiments/{experiment_id}/start")
 def start_route(request: Request, experiment_id: str):
     """The experiment starts or goes on (experiment_start)."""
+    actions.require_available("experiment_start")
     return stops.start(request.app.state.db, experiment_id, by_of(request))
 
 
@@ -257,7 +261,7 @@ def image_route(
 @router.get("/runtime")
 def runtime():
     """What the model side can use now (runner.machine)."""
-    return runner.machine_here()
+    return {"model_execution": system.MODEL_EXECUTION, **runner.machine_here()}
 
 
 @router.get("/machines")
@@ -265,6 +269,8 @@ def machines_route():
     """The places a plan's runs may go (the plan's machine): this one, local, with its name and
     whether it has a GPU; then the other machines of this machine's list (remote.machines), each
     with whether it has one. Their hosts are not given."""
+    if not system.MODEL_EXECUTION:
+        return {"items": []}
     here = runner.machine_here()
     return {
         "items": [

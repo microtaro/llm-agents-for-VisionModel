@@ -3,6 +3,7 @@ import logging
 
 from fastapi import APIRouter, Request
 
+from . import system
 from .db import encoded, new_id, now
 from .errors import ApiError, not_found
 from .experiments import experiment_row
@@ -275,6 +276,10 @@ class JobQueue:
             kind = _class(r["kind"])
             where = self.where(r)
             reason = held.get(where)
+            # A copy can already contain queued runs, measurements and shelf checks.
+            # Keep them pending without even probing a remote machine.
+            if kind == "run" and not system.MODEL_EXECUTION:
+                reason = "execution"
             if reason is None and where[1] != "local":
                 try:
                     there = reachable(machine(where[1]))

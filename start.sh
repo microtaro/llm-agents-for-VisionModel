@@ -2,7 +2,7 @@
 set -eu
 cd -- "$(dirname -- "$0")"
 if [ "$(uname -s)" != Linux ]; then
-  echo "llm-agents-for-VisionModel requires Linux." >&2
+  echo "Use start.sh on Linux. On Windows, run start.cmd in PowerShell." >&2
   exit 1
 fi
 for tool in uv bwrap; do

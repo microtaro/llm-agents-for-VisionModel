@@ -21,6 +21,7 @@ import { useApi } from "@/lib/useApi";
 import { FigureView } from "./FigureView";
 import { ModelChoice, PolicyValue } from "./ModelChoice";
 import { PlanEdit } from "./PlanEdit";
+import type { AppSettings } from "./Settings";
 import { EstimateView } from "./ResultViews";
 
 type Item = PlanState["items"][number];
@@ -138,6 +139,7 @@ export function PlanOverview({
   const row = (key: Item["item"]) => plan.items.find((v) => v.item === key);
   const goal = row("goal");
   const policy = row("policy");
+  const { data: settings } = useApi<AppSettings>("/v1/settings", "saved");
   const excluded = row("leave_out");
   const task = scoring?.values.task;
   const values = Object.fromEntries(plan.items.map((item) => [item.item, item.value]));
@@ -202,7 +204,16 @@ export function PlanOverview({
         <dl className={pairs}>
           <Setting experimentId={experimentId} row={row("scope")} />
           <Setting experimentId={experimentId} row={row("budget")} />
-          <Setting experimentId={experimentId} row={row("machine")} />
+          {settings?.machine.model_execution === false ? (
+            <div>
+              <dt>
+                <b>{t("plan.item.machine")}</b>
+              </dt>
+              <dd className="m-0 text-small">{t("app.reviewDetail")}</dd>
+            </div>
+          ) : (
+            <Setting experimentId={experimentId} row={row("machine")} />
+          )}
         </dl>
         <Estimates experimentId={experimentId} />
       </ReadingSection>

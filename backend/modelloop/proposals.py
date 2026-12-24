@@ -19,7 +19,7 @@ import httpx
 from fastapi import APIRouter, Request
 from pydantic import Field, StringConstraints, ValidationError
 
-from . import actors, config, decisions, program_view, stops
+from . import actions, actors, config, decisions, program_view, stops
 from .actions import DECISION_TOOLS, DECISIONS, place
 from .actors import who_of
 from .agent_chat import chat_of, chat_row, current_chat, current_reply, event_chat
@@ -124,6 +124,7 @@ def _box_out(db, row):
         "state": row["state"],
         # What the state says, as the server counts it (the screen does not make it again).
         "waiting": is_waiting(row),
+        "execution_blocked": actions.execution_blocked(row["tool"]),
         "trouble": is_trouble(row),
         "decided": is_decided(row),
         "created_at": row["created_at"],
@@ -809,6 +810,7 @@ def _turn_after(request, experiment_id, chat_id=None):
 async def _apply_taken(request, row, actor, override, chat_id=None):
     db = request.app.state.db
     told = _told_chat(db, row, chat_id)
+    actions.require_available(row["tool"])
     proposed = json.loads(row["args_json"])
     found = _outdated(db, row)
     if found is not None:
@@ -915,6 +917,7 @@ async def make_route(request: Request, experiment_id: str, body: ProposalInput):
         and made["id"] not in pending
         and made["waiting"]
         and made["tool"] == "trial_run"
+        and not made["execution_blocked"]
         and (made["preview"].get("scope") or {}).get("reason") == "delegated"
         # Within the budget and the server's rules: else it waits for the person, who decides
         # whether the experiment goes on (definition 11).

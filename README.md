@@ -6,7 +6,7 @@
 
 **Train, evaluate and improve existing vision models on your own images with AI agents.**
 
-**Linux only · v0.1.5 preview** · [Run locally](#run-locally) · [Video](#video) · [Use your own images](#use-your-own-images)
+**Review and plan on Windows · Run models on Linux · v0.1.6 preview** · [Run locally](#run-locally) · [Video](#video) · [Use your own images](#use-your-own-images)
 
 This early preview may contain bugs. We’re continuing to fix issues and improve features.
 
@@ -96,16 +96,34 @@ All 30 selection images were synthetic. The 15 final test images were left untou
 
 ## Run locally
 
-1. Use Linux with [uv](https://docs.astral.sh/uv/) and [Bubblewrap](https://github.com/containers/bubblewrap) (`bwrap`). Your account must be able to create user namespaces. This preview uses CPU builds of PyTorch and torchvision. The interface is prebuilt.
-2. Install Git and run these commands in a writable directory.
+On Windows x64, compare saved learning curves and predictions, discuss results with an agent, and save plans and proposals without WSL or containers. Look for **Review, chat and plan** in the header. You can select candidates for a plan. Training, inference, model benchmarks and checking new weights require Linux. On Windows, even delegated trials stay pending.
 
-   ```sh
-   git clone https://github.com/microtaro/llm-agents-for-VisionModel.git
-   cd llm-agents-for-VisionModel
-   sh start.sh
-   ```
+### First launch
 
-3. The first launch downloads Python and the locked dependencies. Open the [library](http://127.0.0.1:3116/) after startup. Only one instance can listen on port 3116. Use the power button to quit.
+Install [Git](https://git-scm.com/) and [uv](https://docs.astral.sh/uv/). In a writable directory, run the following commands. The interface is prebuilt.
+
+```sh
+git clone https://github.com/microtaro/llm-agents-for-VisionModel.git
+cd llm-agents-for-VisionModel
+```
+
+**Windows x64** uses the Windows version of uv. In PowerShell, run
+
+```powershell
+.\start.cmd
+```
+
+**Linux** requires [Bubblewrap](https://github.com/containers/bubblewrap) (`bwrap`) and permission to create user namespaces. This preview uses CPU builds of PyTorch and torchvision.
+
+```sh
+sh start.sh
+```
+
+The first launch downloads Python and the locked dependencies. Open the [library](http://127.0.0.1:3116/) after startup. Only one instance can listen on port 3116. Use the power button to quit. You can review records without an AI account. For a first plan, [try the sample images](#try-the-example).
+
+### Open records on another PC
+
+Quit both apps. Use a fresh copy of the same public version and copy the entire `var/` directory into it, including images and trial outputs. When copying from Linux to Windows, copy the actual files and directories behind symbolic links. Start the app on the destination PC. The same process brings plans and pending proposals back to Linux. Work on one copy at a time and keep existing records separate. Copies do not sync or merge.
 
 The interface opens in English. In **Settings → Language**, choose **日本語** to switch immediately. The browser remembers your choice. [Watch the language switch](docs/media/language.gif).
 
@@ -119,8 +137,9 @@ Wait for active jobs to finish, quit the app and back up `var/`. Run these comma
 
 ```sh
 git pull --ff-only
-sh start.sh
 ```
+
+Restart with `.\start.cmd` on Windows or `sh start.sh` on Linux.
 
 If your old folder has no `.git` directory, clone the repository in a new location. To keep your records, copy the old `var/` directory into the root of the new clone before the first launch.
 
@@ -132,9 +151,15 @@ After startup, open another terminal in the same folder. [The sample script](exa
 backend/.venv/bin/python -I examples/indicator_lights.py
 ```
 
+In Windows PowerShell, use
+
+```powershell
+.\backend\.venv\Scripts\python.exe -I -X utf8 examples\indicator_lights.py
+```
+
 Reload the library, open **Indicator lights** and choose **Use this dataset**. The split contains 72 training images, 30 for model selection, 18 for monitoring and 15 for the final test.
 
-Give the experiment a name and a goal. To start from pretrained weights, try the [MobileNetV3 prompt](docs/models.md#choosing-a-model). To try the experiment in the video, ask the agent the following.
+Give the experiment a name and a goal. On Windows, ask the agent to suggest which models and training settings to compare. The following training examples run on Linux. To start from pretrained weights, try the [MobileNetV3 prompt](docs/models.md#choosing-a-model). To try the experiment in the video, ask the agent the following.
 
 > Classify each light as red, green or blue. Aim for at least 90% accuracy on the selection set. Use one CPU run. Start with a linear classifier on the average RGB values. Show me a dim light before and after training. Leave the final test untouched.
 
@@ -151,6 +176,12 @@ For object detection, prepare a COCO export containing `annotations.json` and an
 ```sh
 backend/.venv/bin/python -I -m modelloop snapshot coco ./my-dataset \
   --val-select 8 --val-watch 6 --test 8 --seed 0
+```
+
+In Windows PowerShell, use
+
+```powershell
+.\backend\.venv\Scripts\python.exe -I -X utf8 -m modelloop snapshot coco .\my-dataset --val-select 8 --val-watch 6 --test 8 --seed 0
 ```
 
 This reserves 8 images for selection, 6 for monitoring and 8 for the final test. The rest train the model. Adjust these counts to leave enough training data. Add `--masks` if every object has a segmentation mask.

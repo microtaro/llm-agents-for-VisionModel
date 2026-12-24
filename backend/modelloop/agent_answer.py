@@ -27,6 +27,7 @@ from . import (
     reports,
     scorings,
     stops,
+    system,
     thoughts,
     trials,
 )
@@ -717,6 +718,12 @@ class Answers:
         asked = line(db, job["request_event_id"])
         role = ROLES[agent]
         found = role.found(db, place, agent, looking)
+        if not system.MODEL_EXECUTION:
+            found["model_execution"] = (
+                "Review and planning only. Discuss saved evidence, hypotheses and plans. "
+                "You can propose trials for later, even when delegated. No model can be "
+                "run, measured or checked here. Never claim a proposal started."
+            )
         found["chat_proposals"] = [
             {"id": r["id"], "title": r["title"]}
             for r in chat_boxes(db, asked["chat_id"])

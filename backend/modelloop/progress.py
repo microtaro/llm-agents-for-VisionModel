@@ -22,6 +22,7 @@ from . import (
     proposals,
     scorings,
     stops,
+    system,
     trials,
 )
 from .agents import worker_at
@@ -199,7 +200,7 @@ def wake(db, var, jobs, experiment_id, chat_id=None, ending=None, since=None):
     ending: the job ending as this is called; since: only when the last event came after it
     (an answer ending wakes only for a decision made while it answered). The app closing wakes
     nobody: it wakes on starting again (wake_all). The job id, or None."""
-    if jobs.closing:
+    if jobs.closing or not system.MODEL_EXECUTION:
         return None
     found = now(db, var, experiment_id, ending)
     if found["turns"] != ["steward"] or found["woken"]:
@@ -222,7 +223,7 @@ def begin_plan(db, var, jobs, experiment_id, chat_id=None):
     """The plan stage begins when the person opens an experiment that has not started: the
     steward woken once to write and ask its plan, unless it started, something runs, answers or
     waits for the person, or the steward was woken since the last decision. The job id, or None."""
-    if jobs.closing:
+    if jobs.closing or not system.MODEL_EXECUTION:
         return None
     found = now(db, var, experiment_id)
     codes = [r["code"] for r in found["status"]["reasons"]]

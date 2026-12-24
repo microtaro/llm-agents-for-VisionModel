@@ -70,7 +70,13 @@ export function ProposalReply({
         : 1;
   const options = status ? availableRuns(status.budget) : [];
   const over = waitingTrial && status && !fitsBudget(status.budget, requested);
-  const ready = box.waiting && !over && !writing && !paused && (!making || Boolean(name.trim()));
+  const ready =
+    box.waiting &&
+    !box.execution_blocked &&
+    !over &&
+    !writing &&
+    !paused &&
+    (!making || Boolean(name.trim()));
   useLayoutEffect(() => {
     onReady?.(box.id, ready, requested);
   }, [box.id, onReady, ready, requested]);
@@ -253,7 +259,10 @@ export function ProposalReply({
         </label>
       )}
       {over && <span className="text-small text-failed">{t("reply.excess")}</span>}
-      {paused && experimentId && (
+      {box.execution_blocked && (
+        <span className="text-small">{t("error.model_execution_unavailable")}</span>
+      )}
+      {!box.execution_blocked && paused && experimentId && (
         <div data-held-trial="" className="flex flex-wrap items-center gap-1 text-xs">
           {now.error ? (
             <span className="text-failed">{errorText(now.error)}</span>

@@ -17,9 +17,11 @@ import { experimentControl } from "@/lib/now";
 import { queryClient, useApi } from "@/lib/useApi";
 import { jobTitle, runOfJob, waitText } from "@/lib/work";
 import { NowView } from "./NowView";
+import type { AppSettings } from "./Settings";
 
 /** Live controls only belong to the experiment whose progress was opened. */
 function Progress({ experimentId }: { experimentId: string }) {
+  const { data: settings } = useApi<AppSettings>("/v1/settings", "saved");
   const found = useApi<ObjectSet<ExperimentNow>>(
     `/v1/experiments/${experimentId}/objects/experiment_now`,
   );
@@ -56,7 +58,11 @@ function Progress({ experimentId }: { experimentId: string }) {
         experimentId={experimentId}
         actions={
           tool && (
-            <Button disabled={busy} onClick={decide} className="pointer-coarse:min-h-[44px]">
+            <Button
+              disabled={busy || (tool === "experiment_start" && !settings?.machine.model_execution)}
+              onClick={decide}
+              className="pointer-coarse:min-h-[44px]"
+            >
               {t(tool === "experiment_start" ? "going.goOn" : "going.stop")}
             </Button>
           )

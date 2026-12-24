@@ -12,6 +12,28 @@ its kind (decisions.record). A decision is added here when the route that carrie
 
 from dataclasses import dataclass
 
+from . import system
+from .errors import ApiError
+
+
+def execution_blocked(tool):
+    """These decisions start a run, resume execution or load weights to check a model.
+    A proposal of any of them may still be prepared and kept for later."""
+    return not system.MODEL_EXECUTION and tool in (
+        "trial_run",
+        "experiment_start",
+        "shelf_add",
+    )
+
+
+def require_available(tool):
+    if execution_blocked(tool):
+        raise ApiError(
+            409,
+            "model_execution_unavailable",
+            "This installation supports reviewing records and planning. Run models on Linux.",
+        )
+
 
 def _plan(_args):
     return "plan"

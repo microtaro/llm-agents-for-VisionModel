@@ -7,6 +7,9 @@ import sys
 from pathlib import Path
 
 WINDOWS = os.name == "nt"
+# The training sandbox and its process supervisor run on Linux. This describes the
+# server, not the browser, the saved plan or the presence of a GPU.
+MODEL_EXECUTION = sys.platform == "linux"
 
 FOLDER_EXAMPLE = "C:\\Users\\…\\images" if WINDOWS else "/home/…/images"
 THIS_COMPUTER = "of this computer (the one the app runs on)"

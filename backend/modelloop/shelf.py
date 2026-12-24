@@ -8,7 +8,7 @@ from typing import Literal
 from fastapi import APIRouter, Request
 from pydantic import Field, model_validator
 
-from . import box, decisions, models
+from . import actions, box, decisions, models
 from .db import encoded, now
 from .decisions import by_of
 from .errors import ApiError, Model, not_found
@@ -303,6 +303,7 @@ def recheck(db, jobs, restarted):
 
 @router.post("/library/shelf", status_code=201)
 def add_route(request: Request, body: ShelfEntry):
+    actions.require_available("shelf_add")
     return add(request.app.state.db, request.app.state.jobs, body, by_of(request))
 
 
